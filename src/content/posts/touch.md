@@ -8,8 +8,6 @@ category: "network"
 draft: false
 ---
 
-![Solved — Touch (ahmedalnajjar00)](/img/htb/solved/touch.png)
-
 > [!WARNING]
 > **Week 2 · Windows · Easy.** Overview only — Season 12 is active content, so this covers the approach, not a working walkthrough. A full write-up will follow once the box retires.
 

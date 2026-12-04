@@ -8,8 +8,6 @@ category: "network"
 draft: false
 ---
 
-![Solved — Takeoff (ahmedalnajjar00)](/img/htb/solved/takeoff.png)
-
 > [!WARNING]
 > **Week 6 · Linux · Hard.** Overview only — Season 12 is active content, so this covers the approach and lessons, not a working walkthrough. A full write-up will follow once the box retires.
 

@@ -8,8 +8,6 @@ category: "network"
 draft: false
 ---
 
-![Solved — Stream (ahmedalnajjar00)](/img/htb/solved/stream.webp)
-
 > [!WARNING]
 > **Week 3 · Linux · Medium.** Overview only — Season 12 is active content, so this covers the approach and lessons, not a working walkthrough. A full write-up will follow once the box retires.
 

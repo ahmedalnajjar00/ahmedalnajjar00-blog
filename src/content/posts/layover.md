@@ -8,8 +8,6 @@ category: "network"
 draft: false
 ---
 
-![Solved — Layover (ahmedalnajjar00)](/img/htb/solved/layover.png)
-
 > [!WARNING]
 > **Week 1 · Linux · Medium.** Overview only — Season 12 is active content, so this covers the approach and lessons, not a working walkthrough. A full write-up will follow once the box retires.
 

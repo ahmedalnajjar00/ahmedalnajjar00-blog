@@ -8,8 +8,6 @@ category: "network"
 draft: false
 ---
 
-![Solved — Unclaimed (ahmedalnajjar00)](/img/htb/solved/unclaimed.png)
-
 > [!WARNING]
 > **Week 7 · Windows · Medium.** Overview only — Season 12 is active content, so this covers the approach and lessons, not a working walkthrough. A full write-up will follow once the box retires.
 

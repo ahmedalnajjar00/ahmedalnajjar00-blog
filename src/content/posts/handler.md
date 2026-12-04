@@ -8,8 +8,6 @@ category: "network"
 draft: false
 ---
 
-![Solved — Handler (ahmedalnajjar00)](/img/htb/solved/handler.png)
-
 ## Overview of the Handler Machine on Hack The Box
 
 Handler sits in the Insane tier, and that label answers the main question straight away: yes, Handler is considered an Insane difficulty machine on HackTheBox. That alone should shape your expectations before you start. Given credentials: ext.dmalik / HTB-AirwaysAudit2026!. Also this time, we have a downloadable zip file – Dmalik-PC01.zip.

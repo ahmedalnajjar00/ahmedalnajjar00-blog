@@ -8,8 +8,6 @@ category: "network"
 draft: false
 ---
 
-![Solved — DutyBound (ahmedalnajjar00)](/img/htb/solved/dutybound.webp)
-
 > [!WARNING]
 > **Week 5 · Linux · Medium.** Overview only — Season 12 is active content, so this covers the approach and lessons, not a working walkthrough. A full write-up will follow once the box retires.
 
