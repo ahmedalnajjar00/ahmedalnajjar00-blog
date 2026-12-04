@@ -2,10 +2,13 @@
 title: "Stream — HTB Season 12 (Linux · Medium)"
 published: 2026-09-27
 description: "An aviation data-platform box. The foothold comes from an unauthenticated Spring Boot Actuator endpoint leaking secrets from memory; root comes from a Clic…"
+image: "/img/htb/solved/stream.webp"
 tags: [htb, season-12, week-3, stream, linux, medium, spring-boot, actuator, xxe, clickhouse, credential-reuse, privesc]
-category: "Hack The Box"
+category: "network"
 draft: false
 ---
+
+![Solved — Stream (ahmedalnajjar00)](/img/htb/solved/stream.webp)
 
 > [!WARNING]
 > **Week 3 · Linux · Medium.** Overview only — Season 12 is active content, so this covers the approach and lessons, not a working walkthrough. A full write-up will follow once the box retires.

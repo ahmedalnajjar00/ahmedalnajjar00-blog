@@ -2,10 +2,13 @@
 title: "Unclaimed — HTB Season 12 (Windows · Medium)"
 published: 2026-10-25
 description: "A Windows/MSSQL box fronted by an AI chatbot. Prompt injection turns the chatbot into an arbitrary SQL client; a chain of SQL impersonations reaches sysadm…"
+image: "/img/htb/solved/unclaimed.png"
 tags: [htb, season-12, week-7, unclaimed, windows, medium, prompt-injection, mssql, dpapi, sebackupprivilege, privesc]
-category: "Hack The Box"
+category: "network"
 draft: false
 ---
+
+![Solved — Unclaimed (ahmedalnajjar00)](/img/htb/solved/unclaimed.png)
 
 > [!WARNING]
 > **Week 7 · Windows · Medium.** Overview only — Season 12 is active content, so this covers the approach and lessons, not a working walkthrough. A full write-up will follow once the box retires.

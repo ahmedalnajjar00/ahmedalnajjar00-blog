@@ -2,10 +2,13 @@
 title: "DutyBound — HTB Season 12 (Linux · Medium)"
 published: 2026-10-11
 description: "An airport duty-free themed box. The standout stage is reconstructing a valid boarding-pass barcode (BCBP) by using the application as an oracle — field by…"
+image: "/img/htb/solved/dutybound.webp"
 tags: [htb, season-12, week-5, dutybound, linux, medium, barcode, sql-injection, x11, privesc]
-category: "Hack The Box"
+category: "network"
 draft: false
 ---
+
+![Solved — DutyBound (ahmedalnajjar00)](/img/htb/solved/dutybound.webp)
 
 > [!WARNING]
 > **Week 5 · Linux · Medium.** Overview only — Season 12 is active content, so this covers the approach and lessons, not a working walkthrough. A full write-up will follow once the box retires.

@@ -2,10 +2,13 @@
 title: "Layover — HTB Season 12 (Linux · Medium)"
 published: 2026-09-13
 description: "An airport/airside-themed box whose whole story is moving between network segments: an assumed-breach workstation leads to an internal Wi-Fi, the Wi-Fi lea…"
+image: "/img/htb/solved/layover.png"
 tags: [htb, season-12, week-1, layover, linux, medium, rdp, wifi, craft-cms, cve, cups, privesc]
-category: "Hack The Box"
+category: "network"
 draft: false
 ---
+
+![Solved — Layover (ahmedalnajjar00)](/img/htb/solved/layover.png)
 
 > [!WARNING]
 > **Week 1 · Linux · Medium.** Overview only — Season 12 is active content, so this covers the approach and lessons, not a working walkthrough. A full write-up will follow once the box retires.

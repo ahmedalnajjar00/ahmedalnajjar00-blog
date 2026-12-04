@@ -2,10 +2,13 @@
 title: "Takeoff — HTB Season 12 (Linux · Hard)"
 published: 2026-10-18
 description: "Another airport-themed chain, and the big lesson is reverse-engineering a signed boarding-pass QR code. Template injection leaks the signing material, you…"
+image: "/img/htb/solved/takeoff.png"
 tags: [htb, season-12, week-6, takeoff, linux, hard, qr, ssti, lfi, n8n, container-escape, privesc]
-category: "Hack The Box"
+category: "network"
 draft: false
 ---
+
+![Solved — Takeoff (ahmedalnajjar00)](/img/htb/solved/takeoff.png)
 
 > [!WARNING]
 > **Week 6 · Linux · Hard.** Overview only — Season 12 is active content, so this covers the approach and lessons, not a working walkthrough. A full write-up will follow once the box retires.

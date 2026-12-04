@@ -2,10 +2,13 @@
 title: "RedEye — HTB Season 12 (Windows · Hard)"
 published: 2026-11-01
 description: "A chain of small trust failures that starts on a Linux geospatial server and ends at Domain Admin through AD CS. Highlights: unauthenticated XSLT execution…"
+image: "/img/htb/solved/redeye.webp"
 tags: [htb, season-12, week-8, redeye, windows, hard, geonetwork, xslt, rocket-chat, adcs, esc13, ouned, kerberos]
-category: "Hack The Box"
+category: "network"
 draft: false
 ---
+
+![Solved — RedEye (ahmedalnajjar00)](/img/htb/solved/redeye.webp)
 
 > [!WARNING]
 > **Week 8 · Windows · Hard.** Overview only — Season 12 is active content, so this covers the approach and lessons, not a working walkthrough. A full write-up will follow once the box retires.

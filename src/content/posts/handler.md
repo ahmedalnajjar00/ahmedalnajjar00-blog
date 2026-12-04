@@ -1,36 +1,25 @@
 ---
 title: "Handler — HTB Season 12 (Windows · Insane)"
 published: 2026-11-08
-description: "An assumed-breach AD box that is deliberately hardened: NTLM disabled, LDAP protections enforced, and a large clock skew on the domain controller. The path…"
+description: "Handler sits in the Insane tier: an assumed-breach, Kerberos-only Active Directory box that starts from DPAPI credential-roaming material."
+image: "/img/htb/solved/handler.png"
 tags: [htb, season-12, week-9, handler, windows, insane, active-directory, kerberos, credential-roaming, dpapi, adcs, pkinit]
-category: "Hack The Box"
+category: "network"
 draft: false
 ---
 
-> [!WARNING]
-> **Week 9 · Windows · Insane.** Overview only — Season 12 is active content, so this covers the approach and lessons, not a working walkthrough. A full write-up will follow once the box retires.
+![Solved — Handler (ahmedalnajjar00)](/img/htb/solved/handler.png)
 
-## At a glance
+## Overview of the Handler Machine on Hack The Box
 
-An assumed-breach AD box that is deliberately hardened: **NTLM disabled**, LDAP protections enforced, and a large clock skew on the domain controller. The path runs entirely over Kerberos and leans on **Credential Roaming + DPAPI** recovery and an **AD CS** certificate-mapping abuse.
+Handler sits in the Insane tier, and that label answers the main question straight away: yes, Handler is considered an Insane difficulty machine on HackTheBox. That alone should shape your expectations before you start. Given credentials: ext.dmalik / HTB-AirwaysAudit2026!. Also this time, we have a downloadable zip file – Dmalik-PC01.zip.
 
-## Attack path (high level)
+Instead of treating Handler like a quick shell challenge, think of it as a test of structure. Your enumeration must be disciplined, your notes must be clean, and your assumptions must be checked often. Insane machines are rarely solved by one lucky guess. They usually demand a full chain, careful validation, and patience from start to finish.
 
-1. Start from a supplied audit account and VPN profile; enumerate LDAP **over Kerberos only** (NTLM is off, clock must be corrected first).
-2. Pull a user's **Credential Roaming** attributes and recover the **DPAPI** master key offline.
-3. That unlocks a stored **webmail client certificate**; the mailbox contains an administrator **PFX** and an OT VPN profile.
-4. **PKINIT** authentication as the admin mail user.
-5. A vulnerable **smartcard-enrollment template** plus write access to another user's `altSecurityIdentities` enables **certificate-based impersonation** of that user.
-6. Additional surface: an OT network and Flask HMI, MSSQL on a second server, and a local escalation via `SeRelabelPrivilege`.
+## Initial Foothold
 
-## Key techniques
+Start with the corporate VPN only, using the provided Dmalik-PC01.ovpn configuration, and verify that you receive tun1 with an address in 10.8.0.0/24 such as 10.8.0.2. You do not need the OT VPN for the very first foothold; that second tunnel becomes relevant later when the path moves toward the operational-technology side. As soon as you begin interacting with the domain, remember two environmental constraints: NTLM is disabled domain-wide, so authentication must be Kerberos, and the domain controller's clock is roughly seven hours ahead of Kali, so Kerberos operations will fail with clock-skew errors unless you wrap them with faketime using the DC's live time from port 88.
 
-- Kerberos-only enumeration against an NTLM-disabled domain
-- Credential Roaming extraction and offline DPAPI master-key recovery
-- AD CS certificate mapping via `altSecurityIdentities`; PKINIT impersonation
-- `SeRelabelPrivilege` local escalation
+Using the provided audit account ext.dmalik and its password, request a Kerberos TGT with getTGT.py against 192.168.37.1, then export the resulting .ccache as KRB5CCNAME. From that point onward, enumerate LDAP with Kerberos-backed tooling rather than trying password or NTLM-based queries. The goal of this enumeration is not to spray every account or chase every service principal; it is to identify which user objects contain credential-roaming material. In particular, look for users whose LDAP attributes include DPAPI-related credential-roaming data, because that is the first real foothold on this box.
 
-## Lessons
-
-- "NTLM disabled" removes your easy wins but not Kerberos and certificate paths.
-- Credential Roaming data plus a recoverable DPAPI key is a full credential-theft chain.
+A common trap at this stage is Kerberoasting svc_sql; that hash is intentionally not crackable and should not consume your time. Instead, focus on the user objects that expose DPAPI credential-roaming attributes over LDAPS. Read those attributes carefully, determine which account they belong to, and recover the roaming credential material using that account's SID and password. The recovered material leads to a client certificate for an internal web service on the corporate side, which is the actual next step after initial enumeration.

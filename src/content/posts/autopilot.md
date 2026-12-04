@@ -3,7 +3,7 @@ title: "Autopilot — HTB Season 12 (Windows · Insane)"
 published: 2026-10-04
 description: "A long groupware-and-mail chain built on Grommunio. The foothold is web-based code execution in the groupware; the escalation walks through a local service…"
 tags: [htb, season-12, week-4, autopilot, windows, insane, grommunio, php, php-fpm, postfix, privesc]
-category: "Hack The Box"
+category: "network"
 draft: false
 ---
 
