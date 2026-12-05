@@ -60,3 +60,7 @@ android:permission="com.eightksec.andropseudoprotect.INTERNAL"
 ```
 
 Prefer `LocalBroadcastManager` (or the modern in-process alternatives) over a global `sendBroadcast()`, or at minimum `sendBroadcast(intent, receiverPermission)` so the token never crosses the app boundary.
+
+## Certificate
+
+![8kSec certificate — AndroPseudoProtect, Ahmed Alnajjar](/img/certs/8ksec/cert1-1.png)
