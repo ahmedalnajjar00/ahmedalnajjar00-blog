@@ -13,7 +13,7 @@ export const siteConfig: SiteConfig = {
 	lang: "en",
 	themeColor: {
 		hue: 250, // cyan — same as the reference site
-		fixed: false,
+		fixed: true,
 	},
 	banner: {
 		enable: true,
@@ -35,7 +35,6 @@ export const siteConfig: SiteConfig = {
 export const navBarConfig: NavBarConfig = {
 	links: [
 		LinkPreset.Home,
-		LinkPreset.Archive,
 		LinkPreset.About,
 		{
 			name: "GitHub",
