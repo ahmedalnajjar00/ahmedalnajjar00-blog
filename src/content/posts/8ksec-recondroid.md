@@ -14,7 +14,7 @@ ReconDroid is pitched as *The Application Intelligence Provider* — an app that
 
 The goal 8kSec sets is specific and, honestly, a little mean: build a **web page** that, when the victim opens it in their Android browser, makes ReconDroid run its export and send the result to a server we control — **without requesting any permission beyond those the app already has**. No shell on the device, no extra grants, no "install this other app." Just a link.
 
-The tools we will use are the usual, comfortable set: **jadx / jadx-gui** and **apkanalyzer** for the static work, **adb** to install and observe, and a browser plus a tiny HTTP server and **netcat** to catch the data.
+The tools we will use are the usual, comfortable set: **jadx-gui** for the static work, **adb** to install and observe, and a browser plus a tiny HTTP server and **netcat** to catch the data.
 
 ## Installing and watching it run
 
@@ -34,19 +34,7 @@ Two things are already interesting. First, the app is clearly willing to package
 
 ## Decompiling
 
-Let's inspect the source with **jadx**:
-
-```bash
-jadx -d recondroid_src ReconDroid.apk
-# or, for a graphical review:
-jadx-gui ReconDroid.apk
-```
-
-And read the manifest on its own, because in a challenge like this the manifest usually tells you where the door is:
-
-```bash
-apkanalyzer manifest print ReconDroid.apk
-```
+Let's open the APK in **jadx-gui** and read it as Java-like source. The manifest is right there too, under *Resources → AndroidManifest.xml*, which is usually where a challenge like this tells you where the door is.
 
 What we are hunting for is the standard check-list: exported activities, `VIEW` / `BROWSABLE` intent filters (those are the ones a web page can reach), any custom URI scheme, and anything that smells like *debug*, *export*, *backup*, or *key*.
 
