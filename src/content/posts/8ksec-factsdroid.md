@@ -1,49 +1,55 @@
 ---
-title: "FactsDroid — 8kSec (Flutter MITM & response tampering)"
+title: "FactsDroid — 8kSec (Network Interception & Response Tampering)"
 published: 2026-08-08
-description: "Intercepting and tampering a Flutter app's HTTPS responses without patching the APK: Frida TLS-unpinning + iptables redirect + a Burp Match-and-Replace on the response only."
-tags: [android, 8ksec, mobile-hacking-lab, flutter, frida, mitm, burp, tls-pinning]
+description: "A full walkthrough of the 8kSec FactsDroid challenge: intercepting and tampering a Flutter app's HTTPS responses on Android 14+ without patching the APK — forcing traffic through Burp with iptables, defeating Flutter's BoringSSL pinning with Frida, and rewriting only the response."
+image: "/img/certs/8ksec/factsdroid.jpg"
+tags: [android, 8ksec, mobile-hacking-lab, flutter, frida, mitm, burp, tls-pinning, reverse-engineering]
 category: "mobile"
 draft: false
 ---
 
-> [!NOTE]
-> **8kSec Battlegrounds: Android** · *FactsDroid — Your Universal Knowledgebase* · `com.eightksec.factsdroid` · Android 14+. Goal: a MITM that **modifies the facts shown to the user** — **without statically patching the APK**, and **without modifying the request**.
-> **Tools:** Frida · Burp Suite · ADB/iptables.
+## The challenge
 
-## 1. Why the naïve approach fails
+FactsDroid — *Your Universal Knowledgebase* — is a Flutter app that fetches a random fact from a backend and shows it. The target package is `com.eightksec.factsdroid`. The task is to perform a man-in-the-middle attack and **change the fact the user sees** — intercepting the traffic in a tool that supports tampering (Burp Suite) — with three firm rules: **no static patching of the APK**, **the request must never be modified** (response tampering only), and it has to work on **modern Android (14+)**.
 
-FactsDroid is **Flutter**, which brings three obstacles:
+Three things stand between us and that, and all three come from the app being Flutter. We will knock them down one at a time.
 
-- **`dart:io HttpClient` ignores the system proxy** — setting a Wi-Fi proxy shows *nothing* in Burp.
-- The app **pins** the API certificate: it ships `assets/.../uselessfacts_jsph_pl.crt` and loads it into a custom `SecurityContext`.
-- A Flutter `MethodChannel` **root check** (`isDeviceRooted`) disables the fact button.
+Tools: **jadx-gui** to understand the app, **Frida** for the runtime hooks, **Burp Suite** to tamper, and **adb** for the device plumbing.
 
-So any solution must defeat the pinning, force the traffic through the proxy, and quiet the root check — all at runtime (no APK edits).
+## Why the easy way fails
 
-## 2. Force the traffic through Burp (no proxy support)
+Open the APK in **jadx-gui** and the obstacles become clear:
 
-Because Flutter opens a direct socket to `uselessfacts.jsph.pl:443`, redirect at the network layer on the device so the SNI/Host — and therefore the **request** — never change:
+- **Flutter ignores the system proxy.** `dart:io`'s `HttpClient` does not read the Wi-Fi proxy setting, so simply pointing the device at Burp shows *nothing* — the app opens a direct socket to the API.
+- **The app pins the certificate.** It ships `assets/.../uselessfacts_jsph_pl.crt` and loads it into a custom `SecurityContext`, so even if traffic reached Burp, the pinned trust would reject Burp's CA.
+- **There is a root check.** A Flutter `MethodChannel` (`isDeviceRooted`) disables the Random-Fact button on a rooted device.
+
+So the plan writes itself: force the traffic to Burp at the network layer (leaving the request untouched), defeat the Flutter pinning at runtime, quiet the root check, and tamper only the response.
+
+## Forcing the traffic through Burp
+
+Because Flutter will not honour a proxy, we redirect at the network layer **on the device**, so the SNI and Host — and therefore the request — never change:
 
 ```bash
-adb shell "iptables -t nat -A OUTPUT -p tcp -d <API_IP> --dport 443 -j DNAT --to-destination <BURP_IP>:443"
+adb shell "iptables -t nat -A OUTPUT -p tcp -d <API_IP> --dport 443 \
+  -j DNAT --to-destination <BURP_IP>:443"
 ```
 
-Run Burp with an **invisible** proxy listener on 443.
+Then we run Burp with an **invisible** proxy listener on 443, which accepts the redirected TLS connection as if it were the real server.
 
-## 3. Defeat Flutter TLS pinning with Frida
+## Defeating Flutter's pinning with Frida
 
-Flutter uses BoringSSL, not the Java `TrustManager`, so standard unpinning scripts miss it. A Flutter-specific Frida script patches BoringSSL's `ssl_verify_peer_cert` (`disable-flutter-tls.js`) so the custom pinned context accepts Burp's CA:
+Flutter does its TLS through **BoringSSL**, not the Java `TrustManager`, so the usual "universal unpinning" scripts miss it entirely. The reliable approach is a Flutter-specific Frida script that patches BoringSSL's `ssl_verify_peer_cert` so the custom pinned context accepts Burp's CA:
 
 ```bash
 frida -U -f com.eightksec.factsdroid -l disable-flutter-tls.js --no-pause
 ```
 
-(The same session also neutralises the `MethodChannel` root check so the Random-Fact button stays enabled.)
+The same Frida session also neutralises the `MethodChannel` root check, so the Random-Fact button stays enabled while we work.
 
-## 4. Tamper the response only
+## Tampering only the response
 
-With traffic flowing into Burp and pinning defeated, a **Match & Replace** rule rewrites only the response body's `text` field — the request is untouched, satisfying the rule set:
+With the traffic flowing into Burp and pinning defeated, we add a **Match & Replace** rule that rewrites only the response body's `text` field. The request is never touched, which keeps us inside the rules:
 
 ```text
 Type:    Response body
@@ -51,14 +57,12 @@ Match:   "text":"[^"]*"
 Replace: "text":"BURP POC - this response body was tampered in transit by Burp Suite (8kSec FactsDroid lab)"
 ```
 
-## 5. Result
+## The result
 
-The app renders the forged fact and even persists it to its local DB (it shows up later under High-Rated) — it trusted the tampered response as genuine. Full chain: **iptables redirect → Frida BoringSSL unpinning → Burp response rewrite**, no APK modification, request never altered, on Android 14+.
+The app renders our forged fact as if it were genuine — and even persists it to its local database, so the tampered content shows up later under High-Rated. It trusted the response completely. The full chain is **iptables redirect → Frida BoringSSL unpinning → Burp response rewrite**, with no APK modification, the request left exactly as the app sent it, on Android 14+.
 
-## 6. Fix
+## Mitigations
 
-Pinning alone is not enough against a rooted device — add response integrity (sign payloads, verify server-side), detect Frida/BoringSSL tampering, and never trust client-persisted content as authoritative.
-
-## Certificate
-
-![8kSec certificate — FactsDroid, Ahmed Alnajjar](/img/certs/8ksec/cert-factsdroid-1.png)
+- **Pinning alone is not enough on a rooted device** — a runtime hook on BoringSSL defeats it. Pair pinning with **response integrity**: sign payloads server-side and verify the signature in-app, so a rewritten body is rejected.
+- **Detect runtime tampering** (Frida / BoringSSL patching) and degrade safely.
+- **Never treat client-persisted content as authoritative** — a value that arrived over the network and was cached is not trustworthy just because it is now local.

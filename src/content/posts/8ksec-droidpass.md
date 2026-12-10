@@ -1,41 +1,43 @@
 ---
-title: "DroidPass — 8kSec (Flutter AOT static key extraction)"
+title: "DroidPass — 8kSec (Static Reverse Engineering of a Flutter Vault)"
 published: 2026-08-07
-description: "Static-only reversing of a Flutter app's Dart AOT binary (libapp.so) with blutter to reconstruct the hardcoded encryption key from a 27-integer array, derive the AES key/IV, and decrypt the vault DB."
+description: "A full walkthrough of the 8kSec DroidPass challenge: recovering a Flutter password manager's hardcoded encryption key by statically reversing its Dart AOT binary — reconstructing a 27-byte array, undoing a slice-and-reverse trick, deriving the AES key/IV, and decrypting the vault."
+image: "/img/certs/8ksec/droidpass.jpg"
 tags: [android, 8ksec, mobile-hacking-lab, flutter, dart-aot, blutter, reverse-engineering, hardcoded-key, aes]
 category: "mobile"
 draft: false
 ---
 
-> [!NOTE]
-> **8kSec Battlegrounds: Android** · *DroidPass — Secure Password Management* · `com.eightksec.droidpass`. **Static analysis only** — no hooking, no dynamic tools. Goal: extract the exact base encryption key.
-> **Tools:** blutter (Dart AOT disassembler) · jadx · Python.
+## The challenge
 
-## 1. Target
+DroidPass is another password manager, but this one is a **Flutter** app, and the challenge is pure **static reverse engineering**: find and extract the exact base encryption key used to protect the vault — with **no runtime instrumentation, no hooking, and no automated secret-extraction tools**. Just us, a disassembler, and patience. The target package is `com.eightksec.droidpass`.
 
-DroidPass is a **Flutter** app, so the real logic is compiled ahead-of-time into native ARM64 inside `lib/arm64-v8a/libapp.so` — `jadx` only shows the plugin glue. The encryption lives in an `EncryptionService` Dart class.
+Tools: **jadx-gui** to confirm it is a Flutter app, **blutter** to disassemble the Dart AOT binary, and **Python** to reassemble the key and verify it.
 
-## 2. Disassemble the AOT binary
+## Why jadx-gui is only the first step
 
-`blutter` converts `libapp.so` into per-class `.dart` disassembly artifacts (human-readable control flow as comments over the real ARM64). The `encryption_service.dart` listing is where the key is built.
+Open the APK in **jadx-gui** and you quickly see the problem — and the plan. A Flutter app compiles its real logic (not just the UI, but the business logic too) ahead-of-time into native ARM64 and ships it as `lib/arm64-v8a/libapp.so`. jadx-gui shows you the Android shell and the Flutter plugin glue, but the `EncryptionService` we care about is inside that `.so`. So jadx-gui tells us *where* to look; it cannot read the logic for us.
 
-## 3. The key-construction function
+## Disassembling the Dart AOT binary
 
-The key stands out as **27 consecutive blocks** writing one integer each into a freshly allocated array:
+The right tool for a Dart AOT blob is **blutter**, which turns `libapp.so` into per-class `.dart` listings — a human-readable approximation of the original control flow, written as comments over the real ARM64 instructions. Running it produces, among others, an `encryption_service.dart` listing. It is not real Dart source; it is an annotated disassembly named after the class it represents, which is exactly what we want for tracing the key.
+
+## Finding the key construction
+
+Searching the `EncryptionService` disassembly for anything that looks like key material, one function stands out because of a very distinctive pattern — **27 consecutive blocks**, each writing one integer into a freshly allocated array:
 
 ```asm
 r16 = 130   ; StoreField r0->field_f
 r16 = 228   ; StoreField r0->field_13
 r16 = 186   ; StoreField r0->field_17
-...         ; 27 values total
+...         ; 27 values in total
 ```
 
-> [!TIP]
-> Dart represents small integers (Smis) internally as `value << 1`. Check whether the disassembler already untagged them before treating a stored field as a byte. Here, cross-checking printable values confirmed they were already logical — no `>>1` needed.
+Reading the small integer in front of each `StoreField` gives us the 27 values. There is one trap to watch for: Dart stores small integers (Smis) internally as `value << 1`, so before treating a stored field as a byte we have to check whether the disassembler already printed the logical value or the raw tagged one. Cross-checking a handful of them against printable ASCII (letters, digits, symbols you would expect in a "secret" string) confirms they are already in logical form — no `>>1` needed, the values are the bytes.
 
-## 4. The reversal trick
+## Undoing the slice-and-reverse trick
 
-After the 27 values are stored, the array is sliced with `sublist()` three times and each slice is either reversed (`ReversedListIterable` → `createFromCharCodes`) or built directly:
+If you just read the 27 bytes left to right you get nonsense, because the developer scrambled them. Right after the values are stored, the disassembly shows the array being sliced three times with `sublist()`, and each slice is either reversed (`ReversedListIterable` → `createFromCharCodes`) or built directly. Tracing the `sublist()` bounds gives the three segments:
 
 | Slice | Range | Reversed? |
 |---|---|---|
@@ -43,22 +45,40 @@ After the 27 values are stored, the array is sliced with `sublist()` three times
 | 2 | 9–17 | no |
 | 3 | 18–26 | yes |
 
-Decoding each slice to ASCII and applying the indicated reversal before concatenation yields the real key:
+Decoding each slice to ASCII and applying the indicated reversal before concatenating produces the real key:
 
 ```text
 Ar]gd_aAAQUperQecretKey523!
 ```
 
-The deliberately-misspelled "Qecret…523!" shape is a strong signal the reconstruction is correct, not a decoding artifact.
+The deliberately misspelled `Qecret…523!` — mixed case, punctuation, a version-like suffix — has exactly the shape of a human-authored "secret," which is a good sign the reconstruction is right rather than a decoding artifact.
 
-## 5. Key/IV derivation & cipher
+## From key string to AES key and IV
 
-Continuing through `EncryptionService`: the string is SHA-256-hashed for the **AES key**, and `SHA-256(key + "IV_SALT")[:16]` gives the **IV** — classic "derive key/IV from a passphrase" anti-pattern. Cipher: **AES-256-CBC + PKCS7** (ciphertext is Base64, length a multiple of 16).
+Continuing through `EncryptionService`, the recovered string is run through SHA-256 to produce the **AES key**, and `SHA-256(key + "IV_SALT")` (truncated to 16 bytes) produces the **IV** — the classic "derive key/IV from a passphrase by hashing" anti-pattern. The cipher setup and padding routine confirm **AES-256-CBC with PKCS7**, which also matches the stored format: Base64 whose decoded length is always a multiple of 16.
 
-## 6. Validation
+## Verifying against the real database
 
-Pulling real ciphertext from the app's own DB (`app_flutter/DroidPass.db`, `passwords` table, Base64 AES-CBC) and decrypting with the derived key/IV returned valid plaintext for `service` and `password` — conclusive proof the whole chain is exactly right.
+To be sure this is correct and not merely plausible, we test the derived key and IV against actual ciphertext from the app's own database — `app_flutter/DroidPass.db`, `passwords` table, where `service` and `password` are stored as Base64 AES-CBC:
 
-## 7. Fix
+```python
+import base64, hashlib
+from Crypto.Cipher import AES
+from Crypto.Util.Padding import unpad
 
-Never ship a hardcoded key in the binary — the array-split + reversal only raises the effort slightly. Derive keys from the **Android Keystore** (hardware-backed, non-exportable); if a passphrase must be used, make it user-supplied and run it through a real KDF (Argon2/PBKDF2) with a random, stored salt.
+key_str = "Ar]gd_aAAQUperQecretKey523!"
+key = hashlib.sha256(key_str.encode()).digest()                 # AES-256 key
+iv  = hashlib.sha256((key_str + "IV_SALT").encode()).digest()[:16]  # IV
+
+ct = base64.b64decode(ROW_FROM_DROIDPASS_DB)   # a service/password value
+pt = unpad(AES.new(key, AES.MODE_CBC, iv).decrypt(ct), 16)
+print(pt.decode())        # valid, readable plaintext
+```
+
+Decryption returns clean plaintext for both fields — conclusive proof that the key, the derivation, and the cipher parameters are exactly right.
+
+## Mitigations
+
+- **Do not ship a key in the binary.** The array-split and reversal only raise the effort slightly; a determined analyst recovers it anyway.
+- **Derive keys from the Android Keystore** (hardware-backed and non-exportable), tied to user authentication.
+- **If a passphrase must be used, make it user-supplied** and run it through a real KDF (Argon2 / PBKDF2) with a random, stored salt — never a fixed string hashed once.
