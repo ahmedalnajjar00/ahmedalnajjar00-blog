@@ -1,5 +1,5 @@
 ---
-title: "DutyBound — HTB Season 12 (Linux · Medium)"
+title: "DutyBound — HTB Season 12 (BCBP SQLi → X11 pivot → script root)"
 published: 2026-10-11
 description: "An airport duty-free themed box. The standout stage is reconstructing a valid boarding-pass barcode (BCBP) by using the application as an oracle — field by…"
 image: "/img/htb/solved/dutybound.webp"

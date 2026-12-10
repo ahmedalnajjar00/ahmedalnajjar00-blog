@@ -1,5 +1,5 @@
 ---
-title: "RedEye — HTB Season 12 (Windows · Hard)"
+title: "RedEye — HTB Season 12 (XSLT RCE → Rocket.Chat admin → ESC13 root)"
 published: 2026-11-01
 description: "A chain of small trust failures that starts on a Linux geospatial server and ends at Domain Admin through AD CS. Highlights: unauthenticated XSLT execution…"
 image: "/img/htb/solved/redeye.webp"

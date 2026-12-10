@@ -1,5 +1,5 @@
 ---
-title: "Takeoff — HTB Season 12 (Linux · Hard)"
+title: "Takeoff — HTB Season 12 (SSTI/LFI → forged-QR RCE → SUID root)"
 published: 2026-10-18
 description: "Another airport-themed chain, and the big lesson is reverse-engineering a signed boarding-pass QR code. Template injection leaks the signing material, you…"
 image: "/img/htb/solved/takeoff.png"

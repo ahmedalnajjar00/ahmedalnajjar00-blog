@@ -1,5 +1,5 @@
 ---
-title: "Unclaimed — HTB Season 12 (Windows · Medium)"
+title: "Unclaimed — HTB Season 12 (Prompt injection → SQL sysadmin → SeBackupPrivilege)"
 published: 2026-10-25
 description: "A Windows/MSSQL box fronted by an AI chatbot. Prompt injection turns the chatbot into an arbitrary SQL client; a chain of SQL impersonations reaches sysadm…"
 image: "/img/htb/solved/unclaimed.png"

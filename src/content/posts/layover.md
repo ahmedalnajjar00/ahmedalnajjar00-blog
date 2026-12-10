@@ -1,5 +1,5 @@
 ---
-title: "Layover — HTB Season 12 (Linux · Medium)"
+title: "Layover — HTB Season 12 (Wi-Fi sniff → Craft CMS RCE → CUPS root)"
 published: 2026-09-13
 description: "An airport/airside-themed box whose whole story is moving between network segments: an assumed-breach workstation leads to an internal Wi-Fi, the Wi-Fi lea…"
 image: "/img/htb/solved/layover.png"

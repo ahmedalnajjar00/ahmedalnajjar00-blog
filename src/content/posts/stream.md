@@ -1,5 +1,5 @@
 ---
-title: "Stream — HTB Season 12 (Linux · Medium)"
+title: "Stream — HTB Season 12 (Actuator heapdump → XXE → ClickHouse root)"
 published: 2026-09-27
 description: "An aviation data-platform box. The foothold comes from an unauthenticated Spring Boot Actuator endpoint leaking secrets from memory; root comes from a Clic…"
 image: "/img/htb/solved/stream.webp"

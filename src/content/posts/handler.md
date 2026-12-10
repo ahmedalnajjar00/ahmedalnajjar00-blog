@@ -1,5 +1,5 @@
 ---
-title: "Handler — HTB Season 12 (Windows · Insane)"
+title: "Handler — HTB Season 12 (Kerberos → DPAPI roaming → client cert → OT)"
 published: 2026-11-08
 description: "Handler sits in the Insane tier: an assumed-breach, Kerberos-only Active Directory box that starts from DPAPI credential-roaming material."
 image: "/img/htb/solved/handler.png"
