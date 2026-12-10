@@ -4,28 +4,42 @@ title: About
 
 # About
 
-I'm **Ahmed Alnajjar**, a penetration tester and active bug hunter. I work across **web, API, mobile (Android/iOS)**, and **network / Active Directory** security — finding vulnerabilities, proving real impact, and writing them up so they're easy to understand and fix.
+I'm **Ahmed Alnajjar**, a penetration tester and active bug hunter. I work across web, API, mobile (Android/iOS), and network / Active Directory security: finding vulnerabilities, proving real impact, and writing them up so they are easy to understand and fix.
 
-To date I've reported **70+ vulnerabilities** across public and private bug-bounty programs, with a focus on API security and deep reconnaissance. This site is where I publish my write-ups and research.
+So far I have reported **70+ vulnerabilities** across public and private bug-bounty programs, with a focus on API security and deep reconnaissance. This site is where I publish my write-ups and research.
 
 ## What I focus on
 
-- **Web & API** — OWASP Top 10, access-control and authorization flaws, session handling, and security-control bypasses (manual and automated).
-- **Mobile** — Android and iOS static & dynamic analysis, reverse engineering, and runtime instrumentation with Frida.
-- **Network & Active Directory** — internal pentesting, service enumeration and exploitation, attack-path mapping, lateral movement, and privilege escalation in Windows domains.
-- **Defensive context** — SIEM/NDR log and traffic analysis, alert triage, and incident response, which keeps my offensive work grounded in how attacks are actually detected.
+- Web & API
+- Mobile (Android / iOS)
+- Network & Active Directory
 
 ## Experience
 
-- **Penetration Testing Intern** — Buguard · *2026 – Present*
-- **Cybersecurity Teaching Assistant** — Digilians · *2026* — mentoring in web, network, and mobile pentesting.
-- **Microsoft 365 Security Engineer Trainee** — Global Brands Group · *2026* — Entra ID, Intune, Defender XDR & Sentinel (KQL), Purview DLP.
-- **Penetration Testing Trainee** — WE INNOVATE Academy (with Zero$sploit, EG-CERT, NTRA, ITI) · *2025 – 2026*.
-- **Bug Hunter — Freelance** — HackerOne & Bugcrowd · *2025 – Present*.
+**Penetration Testing Intern, Buguard** (2026 - Present)
+Applying industry-standard testing methodologies across engagements, from assessment and validation through to professional reporting.
 
-## Certifications & training
+**Cybersecurity Teaching Assistant, Digilians** (2026)
+Mentoring students in web, network, and mobile penetration testing with hands-on labs and CTF challenges.
 
-CPTS (Hack The Box) · Hextree Android Security · Android App Hacking: Black Belt · eWPTX · eJPT · CCNA · MCSA
+**Microsoft 365 Security Engineer Trainee, Global Brands Group** (2026)
+Worked on Entra ID, Intune, Microsoft Defender XDR and Sentinel (KQL), and Purview data protection.
+
+**Penetration Testing Trainee, WE INNOVATE Academy** (2025 - 2026)
+Full-scope practice across web, network, Active Directory, and mobile, including manual source-code review and exploit-development fundamentals.
+
+**Bug Hunter (Freelance), HackerOne & Bugcrowd** (2025 - Present)
+Reporting vulnerabilities across public and private programs with detailed impact analysis and proof-of-concept reports.
+
+## Certificates & Courses
+
+- CPTS, Hack The Box (Self-Study)
+- eWPTX (Self-Study)
+- eJPT (Self-Study)
+- CCNA (Self-Study)
+- MCSA (Self-Study)
+- Hextree Android Security Course
+- [Android App Hacking: Black Belt Edition](https://www.udemy.com/course/android-app-hacking-black-belt-edition/)
 
 ## Find me
 

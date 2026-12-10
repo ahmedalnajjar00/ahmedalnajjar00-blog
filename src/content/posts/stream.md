@@ -1,5 +1,5 @@
 ---
-title: "Stream — HTB Season 12 (Actuator heapdump → XXE → ClickHouse root)"
+title: "Stream - HTB Season 12 (Actuator heapdump → XXE → ClickHouse root)"
 published: 2026-09-27
 description: "An aviation data-platform box. The foothold comes from an unauthenticated Spring Boot Actuator endpoint leaking secrets from memory; root comes from a Clic…"
 image: "/img/htb/solved/stream.webp"
@@ -16,6 +16,6 @@ The mindset to carry through Stream is to follow secrets rather than exploits. E
 
 ## Initial Foothold
 
-The foothold begins with the data platform's Spring Boot backend. An unauthenticated **Actuator** endpoint — a heapdump — is exposed, and dumping it leaks database credentials straight out of the application's memory. That is the first secret, and it is enough to start reading data you should not be able to reach.
+The foothold begins with the data platform's Spring Boot backend. An unauthenticated **Actuator** endpoint - a heapdump - is exposed, and dumping it leaks database credentials straight out of the application's memory. That is the first secret, and it is enough to start reading data you should not be able to reach.
 
 From there the chain turns an **XXE** in the flight-data ingest parser into an exfiltration channel, pulling information into ClickHouse that the leaked account can read. The genuine shell comes from credential reuse: the message-bus (Kafka) password turns out to also be an SSH password, giving a login as a service user. That is the real foothold on the host, and the path toward root continues through a leaked ClickHouse default password and a `file()`-function write against a script a root systemd oneshot executes.

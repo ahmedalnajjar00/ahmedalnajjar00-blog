@@ -1,5 +1,5 @@
 ---
-title: "Layover — HTB Season 12 (Wi-Fi sniff → Craft CMS RCE → CUPS root)"
+title: "Layover - HTB Season 12 (Wi-Fi sniff → Craft CMS RCE → CUPS root)"
 published: 2026-09-13
 description: "An airport/airside-themed box whose whole story is moving between network segments: an assumed-breach workstation leads to an internal Wi-Fi, the Wi-Fi lea…"
 image: "/img/htb/solved/layover.png"
@@ -16,6 +16,6 @@ The mindset the box rewards is treating each new vantage point as its own small 
 
 ## Initial Foothold
 
-Begin with the supplied contractor credentials over RDP into the airside workstation. The first thing worth checking on any assumed-breach host is your own sudo rights, and here `sudo -l` shows unrestricted sudo — so you are effectively root on the workstation straight away. That matters less for flags and more for what it lets you do next: bring up and inspect network interfaces.
+Begin with the supplied contractor credentials over RDP into the airside workstation. The first thing worth checking on any assumed-breach host is your own sudo rights, and here `sudo -l` shows unrestricted sudo - so you are effectively root on the workstation straight away. That matters less for flags and more for what it lets you do next: bring up and inspect network interfaces.
 
-From the workstation you can discover and join an internal wireless network ("HTB International WiFi") with `nmcli`, which puts you in front of a captive portal on the internal segment. The real foothold is not the portal itself but the traffic around it. Put the wireless interface into monitor mode, capture, and analyse the HTTP POSTs with `tshark`: the portal speaks cleartext HTTP, so a user's credentials pass by in plaintext and can be read straight off the wire. Those recovered credentials are what carry you off the workstation and into the application layer — a Craft CMS instance — where the path toward code execution and, eventually, a root-running CUPS service begins.
+From the workstation you can discover and join an internal wireless network ("HTB International WiFi") with `nmcli`, which puts you in front of a captive portal on the internal segment. The real foothold is not the portal itself but the traffic around it. Put the wireless interface into monitor mode, capture, and analyse the HTTP POSTs with `tshark`: the portal speaks cleartext HTTP, so a user's credentials pass by in plaintext and can be read straight off the wire. Those recovered credentials are what carry you off the workstation and into the application layer - a Craft CMS instance - where the path toward code execution and, eventually, a root-running CUPS service begins.

@@ -1,7 +1,7 @@
 ---
-title: "GeofenceGamble — 8kSec (The Ultimate Game of Speed)"
+title: "GeofenceGamble - 8kSec (The Ultimate Game of Speed)"
 published: 2026-07-15
-description: "A full walkthrough of the 8kSec GeofenceGamble challenge: defeating a location-based game's 17-check root/emulator detection, its native JNI checks, and its mock-location detection entirely at runtime with Frida, then teleporting to collect relics — no static patching."
+description: "A full walkthrough of the 8kSec GeofenceGamble challenge: defeating a location-based game's 17-check root/emulator detection, its native JNI checks, and its mock-location detection entirely at runtime with Frida, then teleporting to collect relics - no static patching."
 image: "/img/certs/8ksec/geofencegamble.jpg"
 tags: [android, 8ksec, mobile-hacking-lab, frida, geofencing, location-spoofing, root-detection, jni, reverse-engineering]
 category: "mobile"
@@ -10,7 +10,7 @@ draft: false
 
 ## The challenge
 
-GeofenceGamble — *The Ultimate Game of Speed* — is a location-based game: you walk around the real world to collect virtual relics when you are physically within range of them. The target package is `com.eightksec.geofencegamble`. The task is to **collect relics remotely, without actually being there**, by finding and abusing a weakness in how the app verifies location — all on devices up to Android 15, **with no static patching**, and without tripping the game's anti-cheat.
+GeofenceGamble - *The Ultimate Game of Speed* - is a location-based game: you walk around the real world to collect virtual relics when you are physically within range of them. The target package is `com.eightksec.geofencegamble`. The task is to **collect relics remotely, without actually being there**, by finding and abusing a weakness in how the app verifies location - all on devices up to Android 15, **with no static patching**, and without tripping the game's anti-cheat.
 
 Hackers are supposed to be lazy, as the brief itself jokes. So instead of travelling, we will convince the app we already have.
 
@@ -37,22 +37,22 @@ The security and gameplay live in a handful of classes:
 Location is trusted directly:
 
 ```kotlin
-// LocationService.kt — onLocationChanged()
+// LocationService.kt - onLocationChanged()
 val isMock = if (Build.VERSION.SDK_INT >= 31) location.isMock() else location.isFromMockProvider()
-// GameViewModel.kt — collectSelectedRelic()
+// GameViewModel.kt - collectSelectedRelic()
 if (calculateDistance(userLat, userLng, relicLat, relicLng) <= 50.0) { /* allow */ }
 ```
 
-The important observation: **every control is client-side**. No server validates device integrity or GPS, and — crucially — the `/proc/self/maps` scanner looks for `xposed`, `magisk`, and `substrate`, but **never** for `frida` or `gadget`. That gap is our way in.
+The important observation: **every control is client-side**. No server validates device integrity or GPS, and - crucially - the `/proc/self/maps` scanner looks for `xposed`, `magisk`, and `substrate`, but **never** for `frida` or `gadget`. That gap is our way in.
 
 ## The plan
 
-Because the checks are all evaluated through standard Java / Android APIs, and static patching is forbidden, **Frida** is the clean path — it works in memory and leaves the APK untouched:
+Because the checks are all evaluated through standard Java / Android APIs, and static patching is forbidden, **Frida** is the clean path - it works in memory and leaves the APK untouched:
 
-1. Neutralise root / emulator detection — force every `RootDetector` / `NativeRootChecker` method to `false` / `0`.
-2. Spoof location — hook `Location.isMock()`, `isFromMockProvider()`, `getLatitude()`, `getLongitude()`.
+1. Neutralise root / emulator detection - force every `RootDetector` / `NativeRootChecker` method to `false` / `0`.
+2. Spoof location - hook `Location.isMock()`, `isFromMockProvider()`, `getLatitude()`, `getLongitude()`.
 3. Block the legacy `Settings.Secure.getString("mock_location")` check.
-4. Teleport and collect — inject the relic's coordinates so the distance check evaluates to `0m`.
+4. Teleport and collect - inject the relic's coordinates so the distance check evaluates to `0m`.
 
 ## The Frida script
 
@@ -112,18 +112,18 @@ Java.perform(function () {
 frida -U -f com.eightksec.geofencegamble -l bypass.js --no-pause
 ```
 
-The "SECURITY CHECK FAILED" screen never appears and the map loads normally. We pick a relic and tap **Collect** — because the injected coordinates match the relic, `calculateDistance()` returns `0m` and the collection succeeds, wherever we actually are.
+The "SECURITY CHECK FAILED" screen never appears and the map loads normally. We pick a relic and tap **Collect** - because the injected coordinates match the relic, `calculateDistance()` returns `0m` and the collection succeeds, wherever we actually are.
 
 ## Why it works
 
-- **Client-side trust** — nothing on a server validates the coordinates or the device state.
-- **Standard-API detection** — `isMock()`, `File.exists()`, `Runtime.exec()` are all trivial to intercept at runtime.
-- **No anti-Frida** — the native scanner hunts for `xposed` / `magisk` / `substrate`, never `frida` / `gadget`.
-- **No integrity checks** — no signature verification, no native checksums, no obfuscation to slow a hook down.
+- **Client-side trust** - nothing on a server validates the coordinates or the device state.
+- **Standard-API detection** - `isMock()`, `File.exists()`, `Runtime.exec()` are all trivial to intercept at runtime.
+- **No anti-Frida** - the native scanner hunts for `xposed` / `magisk` / `substrate`, never `frida` / `gadget`.
+- **No integrity checks** - no signature verification, no native checksums, no obfuscation to slow a hook down.
 
 ## Mitigations
 
 - **Validate movement physics server-side** (feasible speed, distance over time) and cross-check against cell-tower / Wi-Fi BSSID geolocation.
 - **Add device attestation** (Play Integrity) before trusting a device's location at all.
 - **Detect impossible travel and constant / linear coordinates**, and add Frida-specific detection to the native layer.
-- **Combine `isMock()` with other signals** — provider count, provider names, `LOCATION_MODE` — rather than trusting a single API.
+- **Combine `isMock()` with other signals** - provider count, provider names, `LOCATION_MODE` - rather than trusting a single API.

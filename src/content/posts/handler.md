@@ -1,5 +1,5 @@
 ---
-title: "Handler — HTB Season 12 (Kerberos → DPAPI roaming → client cert → OT)"
+title: "Handler - HTB Season 12 (Kerberos → DPAPI roaming → client cert → OT)"
 published: 2026-11-08
 description: "Handler sits in the Insane tier: an assumed-breach, Kerberos-only Active Directory box that starts from DPAPI credential-roaming material."
 image: "/img/htb/solved/handler.png"
@@ -10,7 +10,7 @@ draft: false
 
 ## Overview of the Handler Machine on Hack The Box
 
-Handler sits in the Insane tier, and that label answers the main question straight away: yes, Handler is considered an Insane difficulty machine on HackTheBox. That alone should shape your expectations before you start. Given credentials: ext.dmalik / HTB-AirwaysAudit2026!. Also this time, we have a downloadable zip file – Dmalik-PC01.zip.
+Handler sits in the Insane tier, and that label answers the main question straight away: yes, Handler is considered an Insane difficulty machine on HackTheBox. That alone should shape your expectations before you start. Given credentials: ext.dmalik / HTB-AirwaysAudit2026!. Also this time, we have a downloadable zip file - Dmalik-PC01.zip.
 
 Instead of treating Handler like a quick shell challenge, think of it as a test of structure. Your enumeration must be disciplined, your notes must be clean, and your assumptions must be checked often. Insane machines are rarely solved by one lucky guess. They usually demand a full chain, careful validation, and patience from start to finish.
 

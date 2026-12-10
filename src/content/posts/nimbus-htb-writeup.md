@@ -1,5 +1,5 @@
 ---
-title: "Nimbus — HTB Write-up (SSRF → AWS metadata → CodeBuild → root)"
+title: "Nimbus - HTB Write-up (SSRF → AWS metadata → CodeBuild → root)"
 published: 2026-11-18
 description: "This write-up documents the path I followed on Nimbus, from the initial web enumeration to the root flag through the AWS-compatible services the applicatio…"
 image: "/img/htb/solved/nimbus.png"
@@ -13,7 +13,7 @@ draft: false
 >
 > **Chain:** SSRF → cloud metadata → AWS role → SQS → worker RCE → internal AWS → privileged CodeBuild → host root
 
-This write-up documents the path I followed on Nimbus, from the initial web enumeration to the root flag through the AWS-compatible services the application exposes. The important part is understanding how each finding leads to the next one — not just copying commands and hoping they work.
+This write-up documents the path I followed on Nimbus, from the initial web enumeration to the root flag through the AWS-compatible services the application exposes. The important part is understanding how each finding leads to the next one - not just copying commands and hoping they work.
 
 ## 1. Initial enumeration
 
@@ -23,7 +23,7 @@ A full port scan:
 nmap -p- --min-rate=3000 10.129.245.218
 ```
 
-![nmap full-port scan — only 22 (SSH) and 80 (HTTP) open, host is nimbus.htb](/img/htb/nimbus/01-nmap.png)
+![nmap full-port scan - only 22 (SSH) and 80 (HTTP) open, host is nimbus.htb](/img/htb/nimbus/01-nmap.png)
 
 Only SSH (22) and HTTP (80) are open, and the scan already reveals the virtual host `nimbus.htb`:
 
@@ -31,15 +31,15 @@ Only SSH (22) and HTTP (80) are open, and the scan already reveals the virtual h
 echo "10.129.245.218 nimbus.htb" | sudo tee -a /etc/hosts
 ```
 
-The app presents itself as **"Nimbus — Internal job scheduler"**, running scheduled/on-demand jobs across a worker fleet. The interesting features are **Submit Job** and **Sign In**.
+The app presents itself as **"Nimbus - Internal job scheduler"**, running scheduled/on-demand jobs across a worker fleet. The interesting features are **Submit Job** and **Sign In**.
 
-![Nimbus home page — an internal job scheduler](/img/htb/nimbus/02-homepage.png)
+![Nimbus home page - an internal job scheduler](/img/htb/nimbus/02-homepage.png)
 
 The footer references a `healthcheck`. Requesting `/api/v1/health` shapes the rest of the box:
 
-![/api/v1/health — queue, scheduler and storage all point at aws.nimbus.htb](/img/htb/nimbus/03-health.png)
+![/api/v1/health - queue, scheduler and storage all point at aws.nimbus.htb](/img/htb/nimbus/03-health.png)
 
-Every backend service (**queue**, **scheduler**, **storage**) points at `http://aws.nimbus.htb` — an AWS-compatible API behind the app:
+Every backend service (**queue**, **scheduler**, **storage**) points at `http://aws.nimbus.htb` - an AWS-compatible API behind the app:
 
 ```bash
 echo "10.129.245.218 aws.nimbus.htb" | sudo tee -a /etc/hosts
@@ -47,9 +47,9 @@ echo "10.129.245.218 aws.nimbus.htb" | sudo tee -a /etc/hosts
 
 ## 2. SSRF in the job preview
 
-**Submit Job** fetches a job from a raw Git URL (or pasted YAML). The form warns *"internal addresses and metadata endpoints are blocked"* — a blocklist worth probing.
+**Submit Job** fetches a job from a raw Git URL (or pasted YAML). The form warns *"internal addresses and metadata endpoints are blocked"* - a blocklist worth probing.
 
-![Submit Job — By URL fetches a raw Git URL server-side](/img/htb/nimbus/04-submitjob.png)
+![Submit Job - By URL fetches a raw Git URL server-side](/img/htb/nimbus/04-submitjob.png)
 
 An external callback confirms the server fetches the URL:
 
@@ -57,9 +57,9 @@ An external callback confirms the server fetches the URL:
 http://<your-oast-domain>/?a=test.yaml
 ```
 
-![Preview — "Could not fetch URL." A useful oracle](/img/htb/nimbus/05-preview-error.png)
+![Preview - "Could not fetch URL." A useful oracle](/img/htb/nimbus/05-preview-error.png)
 
-Loopback (`http://127.0.0.1/?a=test.yaml`) returns a *different* response — the fetcher reaches internal services, and the blocklist is naive string matching.
+Loopback (`http://127.0.0.1/?a=test.yaml`) returns a *different* response - the fetcher reaches internal services, and the blocklist is naive string matching.
 
 ### 2.1 Bypassing the filter with octal IPs
 
@@ -123,7 +123,7 @@ http://aws.nimbus.htb/847219365028/nimbus-jobs
 
 The whole game: **what consumes this queue, and what does it do with the messages?**
 
-## 4. Worker — SQS to code execution
+## 4. Worker - SQS to code execution
 
 The worker loads job messages with an unsafe YAML loader and runs the `script` field:
 
@@ -133,7 +133,7 @@ yaml.load(body, Loader=yaml.Loader)
 subprocess.run(["python3", "-c", script], ...)
 ```
 
-The web role needs **no** CodeBuild/EC2 permission — only SQS write, and the worker trusts the message. Fields: `name`, `runtime`, `script` (executed as Python).
+The web role needs **no** CodeBuild/EC2 permission - only SQS write, and the worker trusts the message. Fields: `name`, `runtime`, `script` (executed as Python).
 
 ## 5. Shell on the worker
 
@@ -205,14 +205,14 @@ The snapshot ID changes per build, so extract it dynamically from `/proc/mounts`
 
 ## 8. Host execution & root flag
 
-The build writes a payload under `/tmp`, resolves the OverlayFS `upperdir`, and points `/proc/sys/kernel/modprobe` at the **host-side** path of that payload. Triggering an invalid executable format makes the kernel invoke the module helper — running the payload on the **host** as root.
+The build writes a payload under `/tmp`, resolves the OverlayFS `upperdir`, and points `/proc/sys/kernel/modprobe` at the **host-side** path of that payload. Triggering an invalid executable format makes the kernel invoke the module helper - running the payload on the **host** as root.
 
 ```text
 Connection received on 10.129.245.218 59434
 17f2aca4246fcc19c6fb019c364ff097
 ```
 
-That is the **root flag** — the host-level payload executed and read `/root/root.txt`.
+That is the **root flag** - the host-level payload executed and read `/root/root.txt`.
 
 > [!TIP]
 > The recorded evidence confirms the root-flag callback, not a fully interactive root shell. I keep that distinction explicit rather than claiming a shell without a verified `id`/`whoami`.
@@ -221,7 +221,7 @@ That is the **root flag** — the host-level payload executed and read `/root/ro
 
 - **SSRF is not just HTTP.** Think internal services, loopback, cloud metadata, and alternate IP encodings. A string blocklist is not address validation.
 - **Short-lived cloud creds still move laterally** when the role is over-scoped.
-- **Queue consumers are attack surface** — if a worker executes message fields, queue-write is code execution.
+- **Queue consumers are attack surface** - if a worker executes message fields, queue-write is code execution.
 - **Container root ≠ host root.** What mattered was privileged build config, capabilities, a writable kernel interface, and the OverlayFS-to-host mapping.
 
 **Full chain:** `SSRF → cloud credentials → SQS → worker RCE → internal AWS → privileged CodeBuild → host root`.

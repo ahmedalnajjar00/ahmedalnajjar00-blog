@@ -1,5 +1,5 @@
 ---
-title: "RedEye — HTB Season 12 (XSLT RCE → Rocket.Chat admin → ESC13 root)"
+title: "RedEye - HTB Season 12 (XSLT RCE → Rocket.Chat admin → ESC13 root)"
 published: 2026-11-01
 description: "A chain of small trust failures that starts on a Linux geospatial server and ends at Domain Admin through AD CS. Highlights: unauthenticated XSLT execution…"
 image: "/img/htb/solved/redeye.webp"
@@ -12,7 +12,7 @@ draft: false
 
 RedEye sits in the Hard tier and is best understood as a chain of small trust failures that begins on a Linux geospatial server and ends at Domain Admin through AD CS. It is a Hard that feels long rather than brutal: no single step is impossible, but there are many of them, and they cross from a web application into an Active Directory environment and then deep into certificate-services abuse.
 
-The mindset RedEye rewards is comfort with pivoting across very different technologies in one engagement — a geospatial web stack, a chat platform, and the internals of Active Directory Certificate Services. Each stage leaks just enough to reach the next, so the discipline is to fully exploit each foothold's reach (file read, settings, messages) before moving on, because a secret dropped early is often what makes a much later step possible.
+The mindset RedEye rewards is comfort with pivoting across very different technologies in one engagement - a geospatial web stack, a chat platform, and the internals of Active Directory Certificate Services. Each stage leaks just enough to reach the next, so the discipline is to fully exploit each foothold's reach (file read, settings, messages) before moving on, because a secret dropped early is often what makes a much later step possible.
 
 ## Initial Foothold
 
