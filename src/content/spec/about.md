@@ -16,19 +16,19 @@ So far I have reported **70+ vulnerabilities** across public and private bug-bou
 
 ## Experience
 
-**Penetration Testing Intern, Buguard** (2026 - Present)
-Applying industry-standard testing methodologies across engagements, from assessment and validation through to professional reporting.
+**Penetration Testing Intern, Buguard** (2026)<br>
+Applied industry-standard testing methodologies across engagements, from assessment and validation through to professional reporting.
 
-**Cybersecurity Teaching Assistant, Digilians** (2026)
+**Cybersecurity Teaching Assistant, Digilians** (2026)<br>
 Mentoring students in web, network, and mobile penetration testing with hands-on labs and CTF challenges.
 
-**Microsoft 365 Security Engineer Trainee, Global Brands Group** (2026)
+**Microsoft 365 Security Engineer Trainee, Global Brands Group** (2026)<br>
 Worked on Entra ID, Intune, Microsoft Defender XDR and Sentinel (KQL), and Purview data protection.
 
-**Penetration Testing Trainee, WE INNOVATE Academy** (2025 - 2026)
+**Penetration Testing Trainee, WE INNOVATE Academy** (2025 - 2026)<br>
 Full-scope practice across web, network, Active Directory, and mobile, including manual source-code review and exploit-development fundamentals.
 
-**Bug Hunter (Freelance), HackerOne & Bugcrowd** (2025 - Present)
+**Bug Hunter (Freelance), HackerOne & Bugcrowd** (2025 - Present)<br>
 Reporting vulnerabilities across public and private programs with detailed impact analysis and proof-of-concept reports.
 
 ## Certificates & Courses
