@@ -2,7 +2,7 @@
 title: "AndroDialer — 8kSec (The Ultimate Phone Experience)"
 published: 2026-08-02
 description: "A full walkthrough of the 8kSec AndroDialer challenge: a confused-deputy flaw where an exported, permission-less Activity lets any app place silent calls to arbitrary numbers, borrowing the dialer's own CALL_PHONE permission — no root, no runtime grant."
-image: "/img/certs/8ksec/cert2-1.png"
+image: "/img/certs/8ksec/androdialer.jpg"
 tags: [android, 8ksec, mobile-hacking-lab, confused-deputy, exported-components, deep-link, intent, reverse-engineering]
 category: "mobile"
 draft: false

@@ -2,7 +2,7 @@
 title: "AndroPseudoProtect — 8kSec (The Ultimate Device Security Challenge)"
 published: 2026-08-01
 description: "A full walkthrough of the 8kSec AndroPseudoProtect challenge: an exported receiver and service with no permission, plus an auth token the app broadcasts to the whole system, let any installed app stop the protection and walk off with the decrypted files — no root."
-image: "/img/certs/8ksec/cert1-1.png"
+image: "/img/certs/8ksec/andropseudoprotect.jpg"
 tags: [android, 8ksec, mobile-hacking-lab, ipc, broadcast-receiver, exported-components, jni, ida, reverse-engineering]
 category: "mobile"
 draft: false

@@ -2,7 +2,7 @@
 title: "ReconDroid — 8kSec (The Application Intelligence Provider)"
 published: 2026-08-09
 description: "A full walkthrough of the 8kSec ReconDroid challenge: a single web page that makes the app silently export its application-intelligence backup — and its export key — to our server, using no permission the app does not already hold."
-image: "/img/certs/8ksec/cert-recondroid-1.png"
+image: "/img/certs/8ksec/recondroid.jpg"
 tags: [android, 8ksec, mobile-hacking-lab, deep-link, content-provider, exported-components, exfiltration, reverse-engineering]
 category: "mobile"
 draft: false
