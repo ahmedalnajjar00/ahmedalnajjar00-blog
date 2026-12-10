@@ -59,11 +59,6 @@ export const profileConfig: ProfileConfig = {
 			icon: "fa6-brands:linkedin",
 			url: "https://linkedin.com/in/ahmed-alnajjar-5b2801259",
 		},
-		{
-			name: "Medium",
-			icon: "fa6-brands:medium",
-			url: "https://medium.com/@ahmed-alnajjar",
-		},
 	],
 };
 
