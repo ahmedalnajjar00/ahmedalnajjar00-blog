@@ -39,10 +39,11 @@ Reporting vulnerabilities across public and private programs with detailed impac
 - CCNA (Self-Study)
 - MCSA (Self-Study)
 - Hextree Android Security Course
-- [Android App Hacking: Black Belt Edition](https://www.udemy.com/course/android-app-hacking-black-belt-edition/)
+- Android App Hacking: Black Belt Edition <a class="ref-link no-styling" href="https://www.udemy.com/certificate/UC-f065d4b6-0268-4fd6-8838-31bc95870ed7/" target="_blank" rel="noopener">certificate</a>
 
 ## Find me
 
-- GitHub: [@ahmedalnajjar00](https://github.com/ahmedalnajjar00)
-- LinkedIn: [ahmed-alnajjar](https://linkedin.com/in/ahmed-alnajjar-5b2801259)
+- GitHub: <a class="ref-link no-styling" href="https://github.com/ahmedalnajjar00" target="_blank" rel="noopener">ahmedalnajjar00</a>
+- LinkedIn: <a class="ref-link no-styling" href="https://linkedin.com/in/ahmed-alnajjar-5b2801259" target="_blank" rel="noopener">ahmed-alnajjar</a>
+- HackerOne: <a class="ref-link no-styling" href="https://hackerone.com/ahmedalnajjar" target="_blank" rel="noopener">ahmedalnajjar</a>
 - Email: [ahmed.alnajjar01x@gmail.com](mailto:ahmed.alnajjar01x@gmail.com)
