@@ -8,31 +8,14 @@ category: "network"
 draft: false
 ---
 
-> [!WARNING]
-> **Week 6 · Linux · Hard.** Overview only — Season 12 is active content, so this covers the approach and lessons, not a working walkthrough. A full write-up will follow once the box retires.
+## Overview of the Takeoff Machine on Hack The Box
 
-## At a glance
+Takeoff sits in the Hard tier and is a Linux box, another entry in the season's airport theme — and the standout lesson here is reverse-engineering a signed boarding-pass QR code. Hard is the right label, because the box asks you to understand a system well enough to forge something it considers trustworthy, rather than simply finding a single bug and firing an exploit.
 
-Another airport-themed chain, and the big lesson is **reverse-engineering a signed boarding-pass QR code**. Template injection leaks the signing material, you forge a QR the unauthenticated check-in endpoint trusts, and that lands code execution. Root is a container-to-host story via a bind mount and a cross-boundary SUID binary.
+The mindset Takeoff rewards is patience with the application's own logic before reaching for an exploit. You need to map how the check-in flow works and how the QR is constructed and signed, because the foothold is not "break the server" so much as "produce a pass the server will believe." Treat the web app as a specification to be learned, and the later injection bugs become the means to recover the one secret that makes the forgery possible.
 
-## Attack path (high level)
+## Initial Foothold
 
-1. Walk the full web user journey to map the check-in flow and the QR it issues.
-2. Analyse the **QR structure and signing rule** so a forged pass can be produced.
-3. **SSTI → LFI** exposes the environment secrets, including the signing key material.
-4. Forge a QR and hit the **unauthenticated check-in** endpoint → code execution.
-5. Abuse the **n8n** automation API to get root inside the container.
-6. A **bind mount** maps a host home directory into the container → SSH as that host user.
-7. A **SUID** binary visible across the mount boundary gives root on the host.
+Start by walking the full web user journey, mapping the check-in flow and the QR code it issues to a passenger. With that behaviour understood, analyse the QR's structure and the rule by which it is signed — this is the groundwork that makes a forged pass possible rather than guesswork.
 
-## Key techniques
-
-- Reverse-engineering and forging a signed QR payload
-- SSTI chained into LFI to recover signing secrets
-- Unauthenticated-endpoint RCE via a forged token
-- n8n automation abuse; bind-mount and cross-boundary SUID for container escape
-
-## Lessons
-
-- Verify you hold the real signing key *before* forging — it saves hours.
-- Container isolation is only as strong as the mounts and SUID binaries it shares with the host.
+The exploit that unlocks the forgery is a template-injection chain: **SSTI leads to LFI**, which exposes the environment secrets, including the signing-key material the application uses to validate passes. Armed with that key you can forge a QR code and submit it to the unauthenticated check-in endpoint, which treats it as genuine and gives you code execution. That is the foothold; from there the path runs through the n8n automation API for root inside a container, a bind-mounted host home directory for an SSH pivot, and a SUID binary visible across the mount boundary for root on the host.

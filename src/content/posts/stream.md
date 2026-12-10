@@ -8,32 +8,14 @@ category: "network"
 draft: false
 ---
 
-> [!WARNING]
-> **Week 3 · Linux · Medium.** Overview only — Season 12 is active content, so this covers the approach and lessons, not a working walkthrough. A full write-up will follow once the box retires.
+## Overview of the Stream Machine on Hack The Box
 
-## At a glance
+Stream sits in the Medium tier and is a Linux box themed around an aviation data platform. What makes it a good Medium is that it is built on very real-world mistakes: a management endpoint left exposed, a parser that trusts external entities, and passwords reused across services. None of those is exotic, but stacked together they take you from an anonymous visitor to a shell and then onward toward root.
 
-An aviation data-platform box. The foothold comes from an **unauthenticated Spring Boot Actuator** endpoint leaking secrets from memory; root comes from a **ClickHouse file-write** that poisons a script a root service runs on a timer. The spine of the box is *credential reuse* and *backup hygiene*.
+The mindset to carry through Stream is to follow secrets rather than exploits. Each stage hands you a piece of credential material, and the question is always "where else does this unlock something." The box rewards careful note-keeping about which account can read which service, because the escalation path is really a map of trust between the database, the message bus, and the system accounts.
 
-## Attack path (high level)
+## Initial Foothold
 
-1. An unauthenticated Actuator **heapdump** leaks in-memory database credentials.
-2. An **XXE** in the flight-data ingest parser becomes an exfiltration channel into ClickHouse, readable with the leaked account.
-3. **Credential reuse** — the message-bus (Kafka) password is also an SSH password, giving a shell as a service user.
-4. No rate-limiting on `su` allows brute-forcing another local user → user flag.
-5. A **backup snapshot** of the database logs leaks the ClickHouse default password.
-6. ClickHouse's `file()` function overwrites a script executed by a **root systemd oneshot** → root.
+The foothold begins with the data platform's Spring Boot backend. An unauthenticated **Actuator** endpoint — a heapdump — is exposed, and dumping it leaks database credentials straight out of the application's memory. That is the first secret, and it is enough to start reading data you should not be able to reach.
 
-## Key techniques
-
-- Mining a Spring Boot Actuator heapdump for live secrets
-- XXE used as a database-backed exfiltration oracle
-- Credential reuse across Kafka / SSH / ClickHouse
-- `su` brute force with no lockout
-- Backups as loot; a DB `file()` write as a root code-exec primitive
-
-## Lessons
-
-- Secrets in a process heap are as good as plaintext — never expose Actuator unauthenticated.
-- One reused password collapses several trust boundaries at once.
-- Treat backup snapshots as sensitive as the live data they copy.
+From there the chain turns an **XXE** in the flight-data ingest parser into an exfiltration channel, pulling information into ClickHouse that the leaked account can read. The genuine shell comes from credential reuse: the message-bus (Kafka) password turns out to also be an SSH password, giving a login as a service user. That is the real foothold on the host, and the path toward root continues through a leaked ClickHouse default password and a `file()`-function write against a script a root systemd oneshot executes.

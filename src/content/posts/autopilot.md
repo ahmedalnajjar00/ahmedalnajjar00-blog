@@ -7,29 +7,14 @@ category: "network"
 draft: false
 ---
 
-> [!WARNING]
-> **Week 4 · Windows · Insane.** Overview only — Season 12 is active content, so this covers the approach and lessons, not a working walkthrough. A full write-up will follow once the box retires.
+## Overview of the Autopilot Machine on Hack The Box
 
-## At a glance
+Autopilot sits in the Insane tier and is a long groupware-and-mail chain built on Grommunio. The Insane label is earned less by any single hard exploit and more by the length and discipline the box demands: it is a sequence of context shifts, each one moving you from one service identity to the next, and losing track of which account you are at any moment is the easiest way to get lost.
 
-A long groupware-and-mail chain built on **Grommunio**. The foothold is web-based code execution in the groupware; the escalation walks through a local service socket, an administrative API, and finally the mail transport agent's configuration to reach root. It rewards patience and careful service enumeration.
+The mindset Autopilot rewards is the same one that works on a real mail platform assessment — think in terms of the services and the accounts that run them. The groupware web tier, the PHP-FPM worker, the service account, and the mail daemon are distinct trust boundaries, and the whole chain is about crossing them one at a time. Keep clean notes on what each identity can touch, because the escalation is a walk across those boundaries rather than a single leap.
 
-## Attack path (high level)
+## Initial Foothold
 
-1. **Grommunio** web surface → PHP code execution as the groupware web user.
-2. Abuse of a local **PHP-FPM socket** to execute in the context of the groupware service account.
-3. Takeover of the groupware **admin API** to gain administrative control of the platform.
-4. Root on the mail host by abusing a **Postfix** configuration directory that runs attacker-controlled content as the mail daemon.
-5. Post-root, the box continues into **S/MIME** mail handling as additional surface.
+The foothold is web-based code execution in the Grommunio groupware surface, giving you execution as the groupware web user. That is the entry point, and it is deliberately not the end of the story — the web user is a low-privileged identity with little of direct value.
 
-## Key techniques
-
-- Web-to-RCE in a groupware stack
-- Local FPM socket abuse for a service-account pivot
-- Administrative-API takeover
-- Mail-transport (Postfix) configuration abuse for privilege escalation
-
-## Lessons
-
-- Groupware platforms bundle many services — each one is its own trust boundary.
-- A writable daemon configuration directory is a root primitive, not a cosmetic bug.
+From there the escalation walks through a local **PHP-FPM socket** to execute in the context of the groupware service account, then takes over the groupware admin API to gain administrative control of the platform. Root on the mail host comes from abusing a Postfix configuration directory that runs attacker-controlled content as the mail daemon, and the box continues past that point into S/MIME mail handling as additional surface.

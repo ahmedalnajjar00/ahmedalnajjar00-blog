@@ -8,31 +8,14 @@ category: "network"
 draft: false
 ---
 
-> [!WARNING]
-> **Week 8 · Windows · Hard.** Overview only — Season 12 is active content, so this covers the approach and lessons, not a working walkthrough. A full write-up will follow once the box retires.
+## Overview of the RedEye Machine on Hack The Box
 
-## At a glance
+RedEye sits in the Hard tier and is best understood as a chain of small trust failures that begins on a Linux geospatial server and ends at Domain Admin through AD CS. It is a Hard that feels long rather than brutal: no single step is impossible, but there are many of them, and they cross from a web application into an Active Directory environment and then deep into certificate-services abuse.
 
-A chain of small trust failures that starts on a Linux geospatial server and ends at Domain Admin through **AD CS**. Highlights: unauthenticated XSLT execution in GeoNetwork, a chat-platform event-bus that hands you admin, and a root path built on **ESC13** plus **OUned** GPO poisoning. Two time-sinks — an *expired* (not stale) password and Kerberos clock skew — cost more than the exploitation.
+The mindset RedEye rewards is comfort with pivoting across very different technologies in one engagement — a geospatial web stack, a chat platform, and the internals of Active Directory Certificate Services. Each stage leaks just enough to reach the next, so the discipline is to fully exploit each foothold's reach (file read, settings, messages) before moving on, because a secret dropped early is often what makes a much later step possible.
 
-## Attack path (high level)
+## Initial Foothold
 
-1. **GeoNetwork** accepts an unauthenticated formatter and executes **XSLT** through Java → RCE on the geo server.
-2. A crafted raster definition (VRT) gives file read and command execution as the ingestion user, exposing an environment file with **AD credentials**.
-3. Pivot into the internal network with **chisel**.
-4. **Rocket.Chat**'s unauthenticated Moleculer event bus lets you change settings and become chat admin; private messages leak a user's **temporary AD password**.
-5. The temporary password is **expired, not stale** — a direct logon is rejected, but a **SAMR password change** sets a new one.
-6. That user is local admin on a workstation → user flag, and has RDP + GP management on the DC.
-7. Root is **ESC13**: enroll in a template whose issuance policy is linked to a privileged group, so PKINIT puts that group's SID in the ticket; **OUned** then poisons an OU's GPO link so a scheduled task runs as SYSTEM on the DC → root.
+The foothold is on the Linux side. GeoNetwork accepts an unauthenticated formatter and executes **XSLT** through Java, which gives remote code execution on the geo server. That initial execution is then widened with a crafted raster definition (a VRT) that provides file read and command execution as the ingestion user, which in turn exposes an environment file containing Active Directory credentials.
 
-## Key techniques
-
-- GeoNetwork unauthenticated XSLT RCE; VRT file-read/exec
-- chisel pivoting; Rocket.Chat Moleculer bus abuse
-- SAMR password change for an expired account; PKINIT with clock-skew correction
-- AD CS **ESC13** issuance-policy abuse and **OUned** GPO poisoning
-
-## Lessons
-
-- Check `pwdLastSet` and the computed account flags before assuming a password is simply wrong.
-- Sync your clock to the KDC before any PKINIT attempt.
+With those credentials in hand, the chain pivots into the internal network with chisel and turns toward the domain. The later path runs through Rocket.Chat's unauthenticated Moleculer event bus to become chat admin and harvest a user's temporary AD password (which must be set via a SAMR password change rather than a direct logon), then onward to a workstation foothold and finally root via **ESC13** and an OU GPO-link abuse that runs a scheduled task as SYSTEM on the DC.

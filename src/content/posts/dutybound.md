@@ -8,29 +8,14 @@ category: "network"
 draft: false
 ---
 
-> [!WARNING]
-> **Week 5 · Linux · Medium.** Overview only — Season 12 is active content, so this covers the approach and lessons, not a working walkthrough. A full write-up will follow once the box retires.
+## Overview of the DutyBound Machine on Hack The Box
 
-## At a glance
+DutyBound sits in the Medium tier and is a Linux box with an airport duty-free theme. The stage that defines it is reconstructing a valid boarding-pass barcode — a BCBP — by using the application itself as an oracle, field by field. It is a Medium that leans on understanding a data format and an application's responses rather than on a dramatic single exploit.
 
-An airport duty-free themed box. The standout stage is **reconstructing a valid boarding-pass barcode (BCBP)** by using the application as an oracle — field by field — until it accepts the payload. From there it is a database-injection foothold and a clever **X11** pivot to a desktop user before a scripting flaw gives root.
+The mindset that pays off is treating the app as something that will answer questions if you phrase them as inputs. The verification flow only reacts to a well-formed boarding pass, so instead of attacking it head-on you coax it into confirming each field of the pass for you. Once you internalise that the application is leaking its own validation rules through how it responds, rebuilding a valid barcode becomes methodical.
 
-## Attack path (high level)
+## Initial Foothold
 
-1. Web enumeration shows a verification flow that only triggers once a valid boarding pass is supplied.
-2. Rebuild a valid **BCBP** by probing the app as an oracle for each field length and value.
-3. A supplied field reaches the database → **SQL injection**, then code execution via a stacked query (as the database user).
-4. **X11 pivot**: drive the running desktop session with synthetic input (XTEST) to act as the kiosk user → user flag.
-5. Privilege escalation: a root-run script processes an attacker-controllable file; abusing it yields root (watch the systemd cgroup behaviour that kills naive attempts).
+Web enumeration shows a verification flow that only triggers once a valid boarding pass is supplied, which is the lock you have to pick first. Rebuild a valid BCBP by probing the app as an oracle for each field's length and accepted value, letting its responses tell you when a field is correct until the whole pass is well-formed and accepted.
 
-## Key techniques
-
-- Protocol/oracle reconstruction of a signed boarding-pass barcode
-- SQL injection to stacked-query code execution
-- X11 / XTEST synthetic-input pivot to a desktop user
-- Root-run script abuse with a systemd cgroup gotcha
-
-## Lessons
-
-- When a check "just works," model its input format precisely — the oracle is usually the app itself.
-- A reachable X server is a lateral-movement surface, not just a GUI.
+With a pass the application will process, one of the supplied fields reaches the database, turning the verification feature into a **SQL injection**. From there a stacked query gives code execution as the database user — the foothold on the box. The remainder of the path pivots through the running desktop session with synthetic X11 input (XTEST) to act as the kiosk user for the user flag, and finishes with a root-run script that processes an attacker-controllable file for privilege escalation.
