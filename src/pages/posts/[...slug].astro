@@ -32,9 +32,14 @@ const { remarkPluginFrontmatter } = await entry.render();
 const titleMatch = entry.data.title.match(/^(.*?)\s*\((.*)\)\s*$/);
 const mainTitle = titleMatch ? titleMatch[1] : entry.data.title;
 const subInner = titleMatch ? titleMatch[2] : "";
-const chainSteps = subInner.includes("→")
-	? subInner.split("→").map((s) => s.trim()).filter(Boolean)
-	: [];
+// Prefer an explicit `chain` (the full attack chain); otherwise derive it from
+// the title's "(a → b → c)" parenthetical.
+const chainSteps =
+	entry.data.chain && entry.data.chain.length > 1
+		? entry.data.chain
+		: subInner.includes("→")
+			? subInner.split("→").map((s) => s.trim()).filter(Boolean)
+			: [];
 // Cover (cert / "solved" screenshot) goes at the very end of the write-up,
 // except CyCTF whose image belongs at the top.
 const coverAtTop = entry.slug === "cyctf-gtm";

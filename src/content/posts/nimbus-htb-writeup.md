@@ -5,6 +5,7 @@ description: "This write-up documents the path I followed on Nimbus, from the in
 image: "/img/htb/solved/nimbus.png"
 tags: [htb, nimbus, linux, hard, ssrf, aws, cloud, sqs, codebuild, container-escape]
 category: "network"
+chain: ["SSRF", "cloud credentials", "SQS", "worker RCE", "internal AWS", "privileged CodeBuild", "host root"]
 draft: false
 ---
 

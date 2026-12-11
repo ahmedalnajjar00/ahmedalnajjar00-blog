@@ -12,6 +12,10 @@ const postsCollection = defineCollection({
 		category: z.string().optional().nullable().default(""),
 		lang: z.string().optional().default(""),
 
+		/* Optional full attack chain, rendered as a diagram at the top of the post.
+		   Falls back to the "(... → ...)" parenthetical in the title when omitted. */
+		chain: z.array(z.string()).optional().default([]),
+
 		/* For internal use */
 		prevTitle: z.string().default(""),
 		prevSlug: z.string().default(""),
