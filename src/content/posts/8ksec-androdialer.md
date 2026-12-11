@@ -5,7 +5,7 @@ description: "A full walkthrough of the 8kSec AndroDialer challenge: a confused-
 image: "/img/certs/8ksec/androdialer.jpg"
 tags: [android, 8ksec, mobile-hacking-lab, confused-deputy, exported-components, deep-link, intent, reverse-engineering]
 category: "mobile"
-chain: ["Malicious app (no CALL_PHONE)", "Intent → CallHandlerServiceActivity", "PERFORM_CALL + leaked auth token", "AndroDialer places silent call"]
+chain: ["Exported activity", "Confused deputy", "Silent call"]
 draft: false
 ---
 

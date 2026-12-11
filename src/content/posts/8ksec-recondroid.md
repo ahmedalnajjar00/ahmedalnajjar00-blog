@@ -5,7 +5,7 @@ description: "A full walkthrough of the 8kSec ReconDroid challenge: a single web
 image: "/img/certs/8ksec/recondroid.jpg"
 tags: [android, 8ksec, mobile-hacking-lab, deep-link, exported-components, exfiltration, aes-gcm, keystore, reverse-engineering]
 category: "mobile"
-chain: ["Browsable deep link", "debug?action=get_key", "auto-export (key auto-filled)", "multipart HTTP upload", "inventory + export key leaked"]
+chain: ["Browsable deep link", "Auto-export", "Data exfiltration", "Export-key leak"]
 draft: false
 ---
 

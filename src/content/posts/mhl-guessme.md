@@ -4,7 +4,7 @@ published: 2026-02-07
 description: "A full walkthrough of the Mobile Hacking Labs GuessMe challenge: a weak endsWith() URL check lets an attacker redirect an exported WebView to their own page, where an addJavascriptInterface bridge exposes a getTime() method that runs Runtime.exec() - turning a deep link into remote command execution."
 tags: [android, mobile-hacking-lab, mhl, webview, javascript-bridge, deep-link, open-redirect, rce, reverse-engineering]
 category: "mobile"
-chain: ["Deep link mhl://mobilehackinglab/?url=…", "endsWith() check bypassed via ?test=mobilehackinglab.com", "attacker page in WebView", "AndroidBridge.getTime('cmd')", "Runtime.exec() → RCE"]
+chain: ["Deep link", "Open redirect", "WebView bridge", "RCE"]
 draft: false
 ---
 

@@ -5,7 +5,7 @@ description: "A full walkthrough of the 8kSec DroidView challenge: a Tor privacy
 image: "/img/certs/8ksec/droidview.jpg"
 tags: [android, 8ksec, mobile-hacking-lab, intent-spoofing, exported-components, logic-flaw, webview, reverse-engineering]
 category: "mobile"
-chain: ["Zero-permission app", "TOGGLE_SECURITY via onNewIntent (unchecked)", "Tor disabled", "LOAD_URL → attacker page", "real IP + fingerprint leaked"]
+chain: ["Intent spoofing", "Disable Tor", "WebView redirect", "Deanonymise"]
 draft: false
 ---
 

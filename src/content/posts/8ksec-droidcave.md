@@ -5,7 +5,7 @@ description: "A full walkthrough of the 8kSec DroidCave challenge: a password ma
 image: "/img/certs/8ksec/droidcave.jpg"
 tags: [android, 8ksec, mobile-hacking-lab, content-provider, exported-components, keystore, idor, reverse-engineering]
 category: "mobile"
-chain: ["Malicious app (no permission)", "query /disable_encryption", "provider decrypts the vault", "query /passwords", "every credential dumped in plaintext"]
+chain: ["Exported content provider", "Force decrypt", "Vault dump"]
 draft: false
 ---
 

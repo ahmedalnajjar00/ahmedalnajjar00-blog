@@ -4,7 +4,7 @@ published: 2026-02-05
 description: "A full walkthrough of the Mobile Hacking Labs Post Board challenge: a deep link injects unsanitised Markdown into a JavaScript-enabled WebView (XSS), and the exposed WebAppInterface bridge forwards attacker input into a shell command built by concatenation - chaining HTML injection to full remote code execution."
 tags: [android, mobile-hacking-lab, mhl, webview, xss, command-injection, javascript-bridge, deep-link, rce, reverse-engineering]
 category: "mobile"
-chain: ["Deep link postboard://postmessage", "unsanitised Markdown → HTML injection", "img onerror → XSS in WebView", "WebAppInterface.postCowsayMessage(';id')", "/bin/sh -c concatenation → RCE"]
+chain: ["Deep link", "XSS", "WebView bridge", "Command injection", "RCE"]
 draft: false
 ---
 

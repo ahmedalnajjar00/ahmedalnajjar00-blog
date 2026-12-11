@@ -5,7 +5,7 @@ description: "A full walkthrough of the 8kSec DroidPass challenge: recovering a 
 image: "/img/certs/8ksec/droidpass.jpg"
 tags: [android, 8ksec, mobile-hacking-lab, flutter, dart-aot, blutter, reverse-engineering, hardcoded-key, aes]
 category: "mobile"
-chain: ["Flutter libapp.so", "blutter disassembly", "27-byte array (slice + reverse)", "key Ar]gd_aAAQUperQecretKey523!", "SHA-256 key/IV → decrypt DroidPass.db"]
+chain: ["Flutter AOT RE", "Hardcoded-key recovery", "AES decryption", "Vault cracked"]
 draft: false
 ---
 

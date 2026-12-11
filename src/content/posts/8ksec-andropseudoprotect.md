@@ -5,7 +5,7 @@ description: "A full walkthrough of the 8kSec AndroPseudoProtect challenge: an e
 image: "/img/certs/8ksec/andropseudoprotect.jpg"
 tags: [android, 8ksec, mobile-hacking-lab, ipc, broadcast-receiver, exported-components, jni, ida, reverse-engineering]
 category: "mobile"
-chain: ["Victim taps Enable Protection", "token broadcast to all apps", "harvest token from the broadcast", "replay STOP_SECURITY → decrypt", "DECRYPTION_COMPLETE → exfiltrate plaintext"]
+chain: ["Leaky broadcast", "Token harvest", "Force decrypt", "File exfiltration"]
 draft: false
 ---
 

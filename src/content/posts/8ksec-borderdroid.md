@@ -5,7 +5,7 @@ description: "A full walkthrough of the 8kSec BorderDroid challenge: a kiosk-loc
 image: "/img/certs/8ksec/borderdroid.jpg"
 tags: [android, 8ksec, mobile-hacking-lab, exported-components, http-server, brute-force, logic-flaw, reverse-engineering]
 category: "mobile"
-chain: ["HTTP unlock server on :8080", "no lockout on the /unlock path", "brute-force 6-digit PIN over WiFi", "service stops on correct PIN", "device unlocked"]
+chain: ["Exposed unlock endpoint", "No lockout", "PIN brute-force", "Device unlocked"]
 draft: false
 ---
 

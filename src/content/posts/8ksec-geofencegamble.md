@@ -5,7 +5,7 @@ description: "A full walkthrough of the 8kSec GeofenceGamble challenge: defeatin
 image: "/img/certs/8ksec/geofencegamble.jpg"
 tags: [android, 8ksec, mobile-hacking-lab, frida, geofencing, location-spoofing, root-detection, jni, reverse-engineering]
 category: "mobile"
-chain: ["RootDetector (17 checks) → false", "NativeRootChecker JNI → false", "LocationUtils distance → 0", "Location.distanceBetween patched", "every relic in range → collect"]
+chain: ["Frida root bypass", "Native-check bypass", "Distance spoofing", "Teleport"]
 draft: false
 ---
 

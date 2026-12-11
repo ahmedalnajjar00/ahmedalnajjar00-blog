@@ -5,7 +5,7 @@ description: "A full walkthrough of the 8kSec FactsDroid challenge: intercepting
 image: "/img/certs/8ksec/factsdroid.jpg"
 tags: [android, 8ksec, mobile-hacking-lab, flutter, frida, mitm, burp, tls-pinning, reverse-engineering]
 category: "mobile"
-chain: ["iptables DNAT :443 → Burp", "Frida patches BoringSSL ssl_verify", "Frida quiets the root check", "Burp invisible proxy terminates TLS", "Match & Replace rewrites response text"]
+chain: ["Traffic redirect", "Flutter TLS unpinning", "MITM", "Response tampering"]
 draft: false
 ---
 

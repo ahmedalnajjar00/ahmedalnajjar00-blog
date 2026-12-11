@@ -5,7 +5,7 @@ description: "A full walkthrough of the 8kSec DroidWars challenge: a game that l
 image: "/img/certs/8ksec/droidwars.jpg"
 tags: [android, 8ksec, mobile-hacking-lab, dexclassloader, dynamic-code-loading, reflection, rce, reverse-engineering]
 category: "mobile"
-chain: ["World-writable /sdcard/PokeDex/plugins/", "plant Charizard.dex", "DexClassLoader loads it in-process", "duck-typed methods invoked as host", "SD card read + exfiltrated"]
+chain: ["Insecure plugin loading", "DexClassLoader RCE", "SD-card exfiltration"]
 draft: false
 ---
 
