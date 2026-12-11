@@ -1,5 +1,5 @@
 ---
-title: "Nimbus - HTB Write-up (SSRF → AWS metadata → CodeBuild → root)"
+title: "Nimbus - HTB (SSRF → AWS metadata → CodeBuild → root)"
 published: 2026-11-18
 description: "This write-up documents the path I followed on Nimbus, from the initial web enumeration to the root flag through the AWS-compatible services the applicatio…"
 image: "/img/htb/solved/nimbus.png"
@@ -8,10 +8,7 @@ category: "network"
 draft: false
 ---
 
-> [!NOTE]
-> **OS:** Linux · **Difficulty:** Hard · **Released:** 20 Jun 2026 · **Status:** Retired
->
-> **Chain:** SSRF → cloud metadata → AWS role → SQS → worker RCE → internal AWS → privileged CodeBuild → host root
+## Overview
 
 This write-up documents the path I followed on Nimbus, from the initial web enumeration to the root flag through the AWS-compatible services the application exposes. The important part is understanding how each finding leads to the next one - not just copying commands and hoping they work.
 

@@ -8,8 +8,7 @@ category: "mobile"
 draft: false
 ---
 
-> [!NOTE]
-> **CyCTF - GTM challenge.** A multi-stage mobile CTF that layers Java reverse engineering, native (JNI) analysis, and dynamic instrumentation. The obvious AES routine is a **decoy**; the real flag is built in native code and sent over a **broadcast**. Tools: `jadx` · `Ghidra` · `Frida` · a bit of AES tooling.
+_Originally published on [Medium](https://medium.com/@ahmed-alnajjar/cyctf-gtm-challenge-from-aes-decoy-to-jni-broadcast-2a5bd3c7a328)._
 
 ## Overview
 
@@ -25,7 +24,7 @@ The quickest, cleanest solution ignores the input box entirely and uses Frida to
 Decompile the APK and open `MainActivity` in `jadx-gui`:
 
 ```bash
-jadx -d gtm_src GTM.apk        # or just: jadx-gui GTM.apk
+jadx-gui GTM.apk
 ```
 
 The submit button's `onClick` compares the user input against a `decrypted` value and, only on a match, calls `sendFlag()`:
@@ -162,4 +161,3 @@ When the app opens, type anything (e.g. `test`) and press **Submit**. The bypass
 
 **Tools:** jadx / jadx-gui · Ghidra · Frida · Python (PyCryptodome) for the AES step.
 
-_Originally published on [Medium](https://medium.com/@ahmed-alnajjar/cyctf-gtm-challenge-from-aes-decoy-to-jni-broadcast-2a5bd3c7a328)._

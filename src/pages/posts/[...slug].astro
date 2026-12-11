@@ -27,6 +27,18 @@ const { Content, headings } = await entry.render();
 
 const { remarkPluginFrontmatter } = await entry.render();
 
+// Split the trailing "(chain)" off the title so the heading stays clean and the
+// chain can render as its own diagram / subtitle beneath it.
+const titleMatch = entry.data.title.match(/^(.*?)\s*\((.*)\)\s*$/);
+const mainTitle = titleMatch ? titleMatch[1] : entry.data.title;
+const subInner = titleMatch ? titleMatch[2] : "";
+const chainSteps = subInner.includes("→")
+	? subInner.split("→").map((s) => s.trim()).filter(Boolean)
+	: [];
+// Cover (cert / "solved" screenshot) goes at the very end of the write-up,
+// except CyCTF whose image belongs at the top.
+const coverAtTop = entry.slug === "cyctf-gtm";
+
 const jsonLd = {
 	"@context": "https://schema.org",
 	"@type": "BlogPosting",
@@ -51,24 +63,6 @@ const jsonLd = {
         <div id="post-container" class:list={["card-base z-10 px-6 md:px-9 pt-6 pb-4 relative w-full ",
             {}
         ]}>
-            <!-- word count and reading time -->
-            <div class="flex flex-row text-black/30 dark:text-white/30 gap-5 mb-3 transition onload-animation">
-                <div class="flex flex-row items-center">
-                    <div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2">
-                        <Icon name="material-symbols:notes-rounded"></Icon>
-                    </div>
-                    <div class="text-sm">{remarkPluginFrontmatter.words} {" " + i18n(I18nKey.wordsCount)}</div>
-                </div>
-                <div class="flex flex-row items-center">
-                    <div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2">
-                        <Icon name="material-symbols:schedule-outline-rounded"></Icon>
-                    </div>
-                    <div class="text-sm">
-                        {remarkPluginFrontmatter.minutes} {" " + i18n(remarkPluginFrontmatter.minutes === 1 ? I18nKey.minuteCount : I18nKey.minutesCount)}
-                    </div>
-                </div>
-            </div>
-
             <!-- title -->
             <div class="relative onload-animation">
                 <div
@@ -79,7 +73,7 @@ const jsonLd = {
                     md:before:w-1 before:h-5 before:rounded-md before:bg-[var(--primary)]
                     before:absolute before:top-[0.75rem] before:left-[-1.125rem]
                 ">
-                    {entry.data.title}
+                    {mainTitle}
                 </div>
             </div>
 
@@ -91,20 +85,42 @@ const jsonLd = {
                         updated={entry.data.updated}
                         tags={entry.data.tags}
                         category={entry.data.category}
+                        hideTags={true}
                 ></PostMetadata>
-                {!entry.data.image && <div class="border-[var(--line-divider)] border-dashed border-b-[1px] mb-5"></div>}
             </div>
 
-            <!-- always show cover as long as it has one -->
-
-            {entry.data.image &&
-                <ImageWrapper id="post-cover" src={entry.data.image} basePath={path.join("content/posts/", getDir(entry.id))} class="mb-8 rounded-xl banner-container onload-animation"/>
+            <!-- attack chain as a diagram (or a plain subtitle) -->
+            {chainSteps.length > 1 &&
+                <div class="onload-animation mb-7 overflow-x-auto pb-1">
+                    <div class="flex items-center gap-2 w-max">
+                        {chainSteps.map((step, i) => (
+                            <>
+                                {i > 0 && <Icon name="material-symbols:arrow-right-alt-rounded" class="text-[var(--primary)] text-2xl shrink-0"/>}
+                                <div class="shrink-0 px-3 py-1.5 rounded-lg text-sm font-medium bg-[var(--btn-regular-bg)] text-[var(--btn-content)] border border-[var(--line-divider)]">{step}</div>
+                            </>
+                        ))}
+                    </div>
+                </div>
+            }
+            {chainSteps.length <= 1 && subInner &&
+                <div class="onload-animation mb-7 text-xl text-75 font-medium">({subInner})</div>
             }
 
+            <div class="border-[var(--line-divider)] border-dashed border-b-[1px] mb-6"></div>
+
+            <!-- cover at top (CyCTF only) -->
+            {entry.data.image && coverAtTop &&
+                <ImageWrapper id="post-cover" src={entry.data.image} basePath={path.join("content/posts/", getDir(entry.id))} class="mb-8 rounded-xl banner-container onload-animation"/>
+            }
 
             <Markdown class="mb-6 markdown-content onload-animation">
                 <Content />
             </Markdown>
+
+            <!-- cover at the very end (certificate / "solved" screenshot) -->
+            {entry.data.image && !coverAtTop &&
+                <ImageWrapper src={entry.data.image} basePath={path.join("content/posts/", getDir(entry.id))} class="mt-2 mb-6 rounded-xl onload-animation"/>
+            }
 
             {licenseConfig.enable && <License title={entry.data.title} slug={entry.slug} pubDate={entry.data.published} class="mb-6 rounded-xl license-container onload-animation"></License>}
 
