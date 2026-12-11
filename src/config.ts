@@ -47,7 +47,7 @@ export const navBarConfig: NavBarConfig = {
 export const profileConfig: ProfileConfig = {
 	avatar: "assets/images/avatar.png",
 	name: "Ahmed Alnajjar",
-	bio: "Pentester · Web, API & Android security · HTB write-ups & research",
+	bio: "Penetration tester and active bug hunter. I break web, API, and Android apps and publish detailed walkthroughs of how each chain works, from HTB machines to 8kSec labs and real-world findings.",
 	links: [
 		{
 			name: "GitHub",
