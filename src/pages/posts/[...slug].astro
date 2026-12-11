@@ -96,8 +96,8 @@ const jsonLd = {
 
             <!-- attack chain as a diagram (or a plain subtitle) -->
             {chainSteps.length > 1 &&
-                <div class="onload-animation mb-7 overflow-x-auto pb-1">
-                    <div class="flex items-center gap-2 w-max">
+                <div class="onload-animation mb-7">
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-2">
                         {chainSteps.map((step, i) => (
                             <>
                                 {i > 0 && <Icon name="material-symbols:arrow-right-alt-rounded" class="text-[var(--primary)] text-2xl shrink-0"/>}
