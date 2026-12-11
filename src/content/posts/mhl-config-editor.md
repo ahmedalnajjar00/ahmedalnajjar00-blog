@@ -3,6 +3,7 @@ title: "Config Editor - Mobile Hacking Labs (SnakeYAML Deserialization → RCE)"
 published: 2026-02-06
 description: "A full walkthrough of the Mobile Hacking Labs Config Editor challenge: the app parses user-supplied YAML with SnakeYAML's unsafe Yaml.load(), so a crafted tag instantiates a bundled gadget class whose constructor runs Runtime.exec() - a loaded config file becomes remote code execution (CVE-2022-1471)."
 tags: [android, mobile-hacking-lab, mhl, deserialization, snakeyaml, cve-2022-1471, rce, gadget, reverse-engineering]
+image: "/img/certs/mhl/config-editor.jpg"
 category: "mobile"
 chain: ["Malicious YAML", "Unsafe deserialization", "Gadget RCE"]
 draft: false

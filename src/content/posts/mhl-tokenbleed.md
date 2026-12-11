@@ -3,6 +3,7 @@ title: "TokenBleed - Mobile Hacking Labs (WebView JWT Theft → Account Takeover
 published: 2026-02-08
 description: "A full walkthrough of the Mobile Hacking Labs TokenBleed challenge: an exported WebView attaches a native dsbridge interface and accepts arbitrary remote URLs through an unrestricted deep link, so an attacker page can call getUserAuth(), steal the victim's JWT, and take over the account in one click."
 tags: [android, mobile-hacking-lab, mhl, webview, javascript-bridge, deep-link, jwt, account-takeover, reverse-engineering]
+image: "/img/certs/mhl/tokenbleed.jpg"
 category: "mobile"
 chain: ["Deep link", "WebView bridge", "JWT theft", "Account takeover"]
 draft: false
